@@ -5,9 +5,7 @@
  * (set in frontend/.env). Falls back to http://localhost:8000 for local dev.
  */
 
-const API_BASE_URL: string =
-  (import.meta as Record<string, Record<string, string>>).env?.VITE_API_URL ??
-  "http://localhost:8000";
+const API_BASE_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 export interface HealthResponse {
   status: string;

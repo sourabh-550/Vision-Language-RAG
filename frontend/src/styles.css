@@ -1,0 +1,231 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * DocLens design system — "analyst's workbench".
+ *
+ * Base: cool paper off-white, near-black ink.
+ * Primary action: saturated indigo.
+ * Citation accent: warm amber — reserved EXCLUSIVELY for source references.
+ * Type: Inter (UI chrome) + Source Serif 4 (document content / quotes).
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 3px);
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-cite: var(--cite);
+  --color-cite-foreground: var(--cite-foreground);
+  --color-cite-soft: var(--cite-soft);
+  --color-cite-border: var(--cite-border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --shadow-page: 0 1px 2px oklch(0.2 0.03 264 / 0.06), 0 8px 24px -12px oklch(0.2 0.03 264 / 0.18);
+  --shadow-panel: 0 1px 0 oklch(0.2 0.03 264 / 0.04);
+  --shadow-lift: 0 12px 32px -16px oklch(0.2 0.03 264 / 0.35);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* #F7F8FA */
+  --background: oklch(0.977 0.0025 264);
+  /* #1A1D23 */
+  --foreground: oklch(0.243 0.0095 264);
+
+  --paper: oklch(1 0 0);
+  --surface: oklch(1 0 0);
+  --surface-sunken: oklch(0.958 0.003 264);
+
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+
+  /* #3554D1 */
+  --primary: oklch(0.492 0.196 267.5);
+  --primary-foreground: oklch(0.99 0.002 264);
+  --primary-soft: oklch(0.955 0.022 267.5);
+
+  --secondary: oklch(0.958 0.003 264);
+  --secondary-foreground: var(--foreground);
+
+  --muted: oklch(0.958 0.003 264);
+  --muted-foreground: oklch(0.53 0.012 264);
+
+  --accent: oklch(0.955 0.022 267.5);
+  --accent-foreground: var(--primary);
+
+  /* #D9A441 — citations only */
+  --cite: oklch(0.755 0.128 79);
+  --cite-foreground: oklch(0.45 0.09 70);
+  --cite-soft: oklch(0.968 0.033 85);
+  --cite-border: oklch(0.875 0.075 82);
+
+  --destructive: oklch(0.577 0.21 25);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: oklch(0.918 0.0045 264);
+  --border-strong: oklch(0.855 0.006 264);
+  --input: oklch(0.9 0.005 264);
+  --ring: var(--primary);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv05", "ss01";
+  }
+
+  ::selection {
+    background: var(--color-primary-soft);
+  }
+}
+
+/* Thin, unobtrusive scrollbars for the rails */
+@utility rail-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 999px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* A rendered document page */
+@utility page-sheet {
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-page);
+}
+
+/* Faint ruled texture so page previews read as paper, not as cards */
+@utility page-grain {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(100% - 1px),
+    oklch(0.918 0.0045 264 / 0.5) 100%
+  );
+  background-size: 100% 1.65rem;
+}
+
+@keyframes cite-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes answer-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes proof-frame {
+  0% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes think-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@utility animate-cite-reveal {
+  animation: cite-reveal 520ms cubic-bezier(0.16, 0.84, 0.28, 1) both;
+}
+
+@utility animate-answer-rise {
+  animation: answer-rise 340ms cubic-bezier(0.16, 0.84, 0.28, 1) both;
+}
+
+@utility animate-proof-frame {
+  animation: proof-frame 620ms cubic-bezier(0.16, 0.84, 0.28, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

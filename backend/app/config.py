@@ -1,0 +1,45 @@
+"""
+config.py
+---------
+Loads environment variables from backend/.env so the rest of the application
+can read them.
+
+Nothing is checked at import time. A missing value only raises an error when
+the feature that needs it actually runs (see ``require``).
+"""
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# Load .env from backend/ (one directory up from backend/app/)
+_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(_ENV_PATH)
+
+
+class MissingConfigError(RuntimeError):
+    """Raised when a required setting is not present in backend/.env."""
+
+
+def require(name: str) -> str:
+    """Return the value of setting *name*, or raise a clear error if it is unset.
+
+    Args:
+        name (str): Name of the environment variable, e.g. ``"JINA_API_KEY"``.
+
+    Returns:
+        str: The setting's value (surrounding whitespace removed).
+
+    Raises:
+        MissingConfigError: If the setting is missing or empty. The message
+            names the setting and the file to put it in, never any values.
+    """
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise MissingConfigError(
+            f"{name} is not set.\n"
+            f"Please add it to: {_ENV_PATH}\n"
+            "  See backend/.env.example for the expected format."
+        )
+    return value

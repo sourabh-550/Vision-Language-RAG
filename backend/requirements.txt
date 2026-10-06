@@ -1,0 +1,8 @@
+pymupdf
+pillow
+python-dotenv
+requests
+faiss-cpu
+numpy
+fastapi
+uvicorn[standard]

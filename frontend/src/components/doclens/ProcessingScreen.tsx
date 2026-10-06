@@ -9,13 +9,7 @@ const STAGES: Array<{ key: IndexingStatus["stage"]; label: string }> = [
   { key: "embedding", label: "Building visual + text embeddings" },
 ];
 
-export function ProcessingScreen({
-  doc,
-  status,
-}: {
-  doc: DocumentMeta;
-  status: IndexingStatus;
-}) {
+export function ProcessingScreen({ doc, status }: { doc: DocumentMeta; status: IndexingStatus }) {
   const stageIndex = STAGES.findIndex((s) => s.key === status.stage);
 
   return (
@@ -34,9 +28,7 @@ export function ProcessingScreen({
       <div className="mt-8">
         <div className="flex items-baseline justify-between">
           <span className="text-[13px] font-medium">{status.label}</span>
-          <span className="tabular-nums text-[13px] text-muted-foreground">
-            {status.progress}%
-          </span>
+          <span className="tabular-nums text-[13px] text-muted-foreground">{status.progress}%</span>
         </div>
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div

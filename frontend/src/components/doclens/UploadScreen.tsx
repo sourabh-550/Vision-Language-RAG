@@ -4,7 +4,9 @@ import { checkHealth } from "@/lib/backend";
 
 export function UploadScreen({ onUpload }: { onUpload: (file?: File) => void }) {
   const [dragging, setDragging] = useState(false);
-  const [backendStatus, setBackendStatus] = useState<"checking" | "connected" | "offline">("checking");
+  const [backendStatus, setBackendStatus] = useState<"checking" | "connected" | "offline">(
+    "checking",
+  );
 
   useEffect(() => {
     checkHealth().then((res) => setBackendStatus(res ? "connected" : "offline"));
@@ -71,7 +73,9 @@ export function UploadScreen({ onUpload }: { onUpload: (file?: File) => void }) 
         <div
           className={cn(
             "mb-4 flex h-11 w-11 items-center justify-center rounded-md border transition-colors",
-            dragging ? "border-primary bg-paper text-primary" : "border-border bg-paper text-primary",
+            dragging
+              ? "border-primary bg-paper text-primary"
+              : "border-border bg-paper text-primary",
           )}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">

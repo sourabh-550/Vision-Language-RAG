@@ -80,8 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "DocLens — Vision-language document assistant" },
       {
         name: "description",
-        content:
-          "Ask questions about a PDF and get answers traced back to the exact source page.",
+        content: "Ask questions about a PDF and get answers traced back to the exact source page.",
       },
       { property: "og:title", content: "DocLens" },
       {

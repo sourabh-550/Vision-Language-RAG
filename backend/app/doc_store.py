@@ -40,9 +40,10 @@ from pathlib import Path
 
 import faiss
 import numpy as np
+import pymupdf
 from PIL import Image
 
-from .config import require
+from .config import MissingConfigError, get_int, require
 from .embed_v4 import MULTI_DIM, SINGLE_DIM, Embedding, embed_pages, fit_max_pixels, l2_normalize, stats
 from .pdf_to_image import convert_pdf_to_images
 
@@ -67,9 +68,16 @@ META_FILE = "meta.json"
 RENAME_TRIES = 5
 RENAME_WAIT_SEC = 0.5
 
+DEFAULT_MAX_PDF_PAGES = 50  # the UI promises "Up to 50 pages"; override with MAX_PDF_PAGES
+PDF_HEADER_BYTES = 1024  # the PDF spec allows the "%PDF-" header anywhere in the first 1 KB
+
 
 class StoreError(RuntimeError):
     """Raised when a document folder is missing, incomplete or inconsistent."""
+
+
+class PdfError(ValueError):
+    """Raised when a file is not a usable PDF or has more pages than allowed."""
 
 
 # --------------------------------------------------------------------------
@@ -337,6 +345,62 @@ def load_store(doc_id: str, docs_dir: Path = DOCS_DIR) -> DocStore:
         StoreError: If the folder is missing, incomplete or inconsistent.
     """
     return _load_folder(doc_dir(doc_id, docs_dir), doc_id)
+
+
+# --------------------------------------------------------------------------
+# Checking an incoming PDF
+# --------------------------------------------------------------------------
+
+def max_pdf_pages() -> int:
+    """Return the page limit for one PDF (MAX_PDF_PAGES, default 50).
+
+    Raises:
+        MissingConfigError: If MAX_PDF_PAGES is not a whole number of at least 1.
+    """
+    limit = get_int("MAX_PDF_PAGES", DEFAULT_MAX_PDF_PAGES)
+    if limit < 1:
+        raise MissingConfigError("MAX_PDF_PAGES must be at least 1.")
+    return limit
+
+
+def check_pdf(pdf_path: str | os.PathLike, max_pages: int | None = None) -> int:
+    """Check that a file is a readable PDF within the page limit; return its page count.
+
+    Meant to run before ``index_pdf``, so a bad or too-long file is refused
+    before any rendering or embedding. It only opens the PDF to count pages;
+    no text is read.
+
+    Args:
+        pdf_path: Path to the file.
+        max_pages (int | None): Page limit; None means ``max_pdf_pages()``.
+
+    Returns:
+        int: The number of pages.
+
+    Raises:
+        FileNotFoundError: If the path does not exist or is not a file.
+        PdfError: If the file is not a PDF, cannot be opened, is password
+            protected, has no pages, or has more than *max_pages* pages.
+    """
+    path = Path(pdf_path)
+    if not path.is_file():
+        raise FileNotFoundError(f"PDF not found: {path}")
+    limit = max_pdf_pages() if max_pages is None else max_pages
+    with open(path, "rb") as f:
+        if b"%PDF-" not in f.read(PDF_HEADER_BYTES):
+            raise PdfError(f"{path.name} is not a PDF file.")
+    try:
+        with pymupdf.open(path, filetype="pdf") as pdf:
+            if pdf.needs_pass:
+                raise PdfError(f"{path.name} is password protected; remove the password and try again.")
+            pages = pdf.page_count
+    except pymupdf.FileDataError:
+        raise PdfError(f"{path.name} could not be opened; it may be damaged.") from None
+    if pages == 0:
+        raise PdfError(f"{path.name} has no pages.")
+    if pages > limit:
+        raise PdfError(f"{path.name} has {pages} pages; the limit is {limit} pages (MAX_PDF_PAGES).")
+    return pages
 
 
 # --------------------------------------------------------------------------

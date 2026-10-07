@@ -22,7 +22,9 @@ from backend.app.doc_store import (
     MULTI_FILE,
     OFFSETS_FILE,
     SOURCE_PDF,
+    PdfError,
     StoreError,
+    check_pdf,
     doc_dir,
     file_sha256,
     index_pdf,
@@ -32,6 +34,7 @@ from backend.app.doc_store import (
     position_to_page,
     save_store,
 )
+from backend.app.config import MissingConfigError
 from backend.app.embed_v4 import MULTI_DIM, SINGLE_DIM, Embedding, l2_normalize
 
 DOC_ID = "abc123def456"
@@ -299,3 +302,78 @@ def test_index_pdf_refuses_doc_id_collision(tmp_path, sample_pdf, fake_embed):
     with pytest.raises(StoreError, match="different PDF"):
         index_pdf(sample_pdf, docs)
     assert len(fake_embed) == 1
+
+
+# --------------------------------------------------------------------------
+# check_pdf (real tiny PDFs with blank pages)
+# --------------------------------------------------------------------------
+
+def blank_pdf(path: Path, pages: int) -> Path:
+    with pymupdf.open() as pdf:
+        for _ in range(pages):
+            pdf.new_page()
+        pdf.save(path)
+    return path
+
+
+@pytest.fixture
+def default_limit(monkeypatch):
+    monkeypatch.delenv("MAX_PDF_PAGES", raising=False)
+
+
+def test_check_pdf_returns_page_count(sample_pdf, default_limit):
+    assert check_pdf(sample_pdf) == 3
+
+
+def test_check_pdf_allows_exactly_the_limit(tmp_path, default_limit):
+    assert check_pdf(blank_pdf(tmp_path / "fifty.pdf", 50)) == 50
+
+
+def test_check_pdf_refuses_one_page_over_the_limit(tmp_path, default_limit):
+    with pytest.raises(PdfError, match="has 51 pages; the limit is 50 pages"):
+        check_pdf(blank_pdf(tmp_path / "long.pdf", 51))
+
+
+def test_check_pdf_limit_comes_from_config(tmp_path, sample_pdf, monkeypatch):
+    monkeypatch.setenv("MAX_PDF_PAGES", "2")
+    with pytest.raises(PdfError, match="has 3 pages; the limit is 2 pages"):
+        check_pdf(sample_pdf)
+    assert check_pdf(sample_pdf, max_pages=3) == 3  # an explicit limit wins
+
+
+@pytest.mark.parametrize("value", ["0", "fifty"])
+def test_check_pdf_bad_limit_setting(sample_pdf, monkeypatch, value):
+    monkeypatch.setenv("MAX_PDF_PAGES", value)
+    with pytest.raises(MissingConfigError, match="MAX_PDF_PAGES"):
+        check_pdf(sample_pdf)
+
+
+@pytest.mark.parametrize("content", [b"hello, this is text", b"", b"\x89PNG\r\n\x1a\n"])
+def test_check_pdf_refuses_files_that_are_not_pdfs(tmp_path, default_limit, content):
+    path = tmp_path / "notes.pdf"
+    path.write_bytes(content)
+    with pytest.raises(PdfError, match="notes.pdf is not a PDF file"):
+        check_pdf(path)
+
+
+def test_check_pdf_refuses_damaged_pdf(tmp_path, default_limit):
+    path = tmp_path / "broken.pdf"
+    path.write_bytes(b"%PDF-1.7 the rest is garbage")
+    with pytest.raises(PdfError, match="could not be opened"):
+        check_pdf(path)
+
+
+def test_check_pdf_refuses_password_protected_pdf(tmp_path, default_limit):
+    path = tmp_path / "locked.pdf"
+    with pymupdf.open() as pdf:
+        pdf.new_page()
+        pdf.save(path, encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="user", owner_pw="owner")
+    with pytest.raises(PdfError, match="password protected"):
+        check_pdf(path)
+
+
+def test_check_pdf_missing_file_or_folder(tmp_path, default_limit):
+    with pytest.raises(FileNotFoundError, match="PDF not found"):
+        check_pdf(tmp_path / "nope.pdf")
+    with pytest.raises(FileNotFoundError, match="PDF not found"):
+        check_pdf(tmp_path)

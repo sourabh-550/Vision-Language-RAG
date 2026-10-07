@@ -15,7 +15,8 @@ model only uses ~602K pixels, so pages are shrunk to that size before sending
 
 Every vector is cached on disk by a SHA-256 of exactly what was sent, so the
 same page or question is never embedded twice. Requests are paced to stay
-under the free key's limits, since Jina sends no rate-limit headers.
+under the free key's limits, since Jina sends no rate-limit headers. The
+pacing and retry code itself lives in ratelimit.py (shared with answer.py).
 
 The jina-clip-v2 baseline lives in embed_images.py and is not touched here.
 """
@@ -28,16 +29,14 @@ import math
 import os
 import sys
 import time
-from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
-import requests
 from PIL import Image
 
 from .config import get_int, require
+from .ratelimit import WINDOW_SEC, RateLimiter, request_with_retry  # noqa: F401 (WINDOW_SEC re-exported)
 
 log = logging.getLogger(__name__)
 
@@ -56,11 +55,6 @@ MULTI_DIM = 128
 TASK_PAGE = "retrieval.passage"
 TASK_QUERY = "retrieval.query"
 
-TIMEOUT_SEC = 60
-MAX_TRIES = 5
-MAX_WAIT_SEC = 120
-
-WINDOW_SEC = 60.0
 DEFAULT_RPM = 100
 DEFAULT_TPM = 100_000
 # Measured by the probe for a page resized to fit MAX_PIXELS. Used as the
@@ -227,62 +221,6 @@ def cache_load(key: str, cache_dir: Path = CACHE_DIR) -> np.ndarray | None:
 # Pacing
 # --------------------------------------------------------------------------
 
-class RateLimiter:
-    """Keeps requests and tokens within per-minute limits over a rolling 60 s window.
-
-    ``clock`` and ``sleep`` can be replaced in tests, so the waiting logic can
-    be checked without real waiting.
-    """
-
-    def __init__(
-        self,
-        rpm: int,
-        tpm: int,
-        clock: Callable[[], float] = time.monotonic,
-        sleep: Callable[[float], None] = time.sleep,
-    ) -> None:
-        self.rpm = rpm
-        self.tpm = tpm
-        self._clock = clock
-        self._sleep = sleep
-        self._events: deque[tuple[float, int]] = deque()  # (time, tokens), oldest first
-
-    def _prune(self, now: float) -> None:
-        """Drop calls older than the window."""
-        while self._events and now - self._events[0][0] >= WINDOW_SEC:
-            self._events.popleft()
-
-    def wait_time(self, tokens: int) -> float:
-        """Return how many seconds to wait before a call costing *tokens* fits.
-
-        A call bigger than the whole token budget only waits for an empty window.
-        """
-        now = self._clock()
-        self._prune(now)
-        tokens = min(tokens, self.tpm)
-        count = len(self._events)
-        used = sum(t for _, t in self._events)
-        if count + 1 <= self.rpm and used + tokens <= self.tpm:
-            return 0.0
-        # Walk forward through the oldest calls until enough of them have expired.
-        for event_time, event_tokens in self._events:
-            count -= 1
-            used -= event_tokens
-            if count + 1 <= self.rpm and used + tokens <= self.tpm:
-                return event_time + WINDOW_SEC - now
-        return 0.0  # unreachable: an empty window always fits
-
-    def acquire(self, tokens: int) -> None:
-        """Sleep until a call costing *tokens* fits within the limits."""
-        while (wait := self.wait_time(tokens)) > 0:
-            log.info("Pacing: waiting %.1fs to stay under %d RPM / %d TPM", wait, self.rpm, self.tpm)
-            self._sleep(wait)
-
-    def record(self, tokens: int) -> None:
-        """Remember a finished call and the tokens it actually used."""
-        self._events.append((self._clock(), tokens))
-
-
 _limiter: RateLimiter | None = None
 _image_token_estimate = FIRST_IMAGE_TOKEN_ESTIMATE
 
@@ -306,21 +244,11 @@ def _estimate_tokens(kind: str, data: bytes) -> int:
 # HTTP
 # --------------------------------------------------------------------------
 
-def _retry_after_seconds(response: requests.Response) -> float | None:
-    """Return the server's ``retry-after`` value in seconds, or None if absent/unreadable."""
-    value = response.headers.get("retry-after")
-    try:
-        return max(float(value), 1.0) if value else None
-    except ValueError:
-        return None  # HTTP-date form; fall back to our own backoff
-
-
 def _post(payload: dict) -> dict:
     """Send one embeddings request and return the JSON body of the 200 response.
 
-    Retries 429, 5xx and network errors up to MAX_TRIES times, waiting for
-    ``retry-after`` when the server sends it and otherwise backing off
-    2, 4, 8... seconds (capped at MAX_WAIT_SEC).
+    Timeout, retries (429, 5xx, network errors) and backoff are handled by
+    ``ratelimit.request_with_retry``.
 
     Raises:
         RuntimeError: On any other HTTP error, or when every try failed.
@@ -330,28 +258,7 @@ def _post(payload: dict) -> dict:
         "Content-Type": "application/json",
         "Authorization": f"Bearer {require('JINA_API_KEY')}",
     }
-    backoff = 2.0
-    for attempt in range(1, MAX_TRIES + 1):
-        try:
-            response = requests.post(url, headers=headers, json=payload, timeout=TIMEOUT_SEC)
-        except (requests.Timeout, requests.ConnectionError) as e:
-            reason, wait = f"network error ({type(e).__name__})", backoff
-        else:
-            if response.status_code == 200:
-                return response.json()
-            if response.status_code != 429 and response.status_code < 500:
-                raise RuntimeError(
-                    f"Jina API rejected the request (HTTP {response.status_code}): {response.text[:500]}"
-                )
-            reason = f"HTTP {response.status_code}"
-            wait = _retry_after_seconds(response) or backoff
-        if attempt == MAX_TRIES:
-            raise RuntimeError(f"Jina request failed after {MAX_TRIES} tries: {reason}")
-        wait = min(wait, MAX_WAIT_SEC)
-        log.warning("Jina %s; waiting %.0fs before try %d/%d", reason, wait, attempt + 1, MAX_TRIES)
-        time.sleep(wait)
-        backoff *= 2
-    raise AssertionError("unreachable")
+    return request_with_retry("POST", url, headers, payload, service="Jina").json()
 
 
 def _parse_vectors(body: dict, mode: str) -> np.ndarray:

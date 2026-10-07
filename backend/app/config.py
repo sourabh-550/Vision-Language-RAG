@@ -43,3 +43,29 @@ def require(name: str) -> str:
             "  See backend/.env.example for the expected format."
         )
     return value
+
+
+def get_int(name: str, default: int) -> int:
+    """Return setting *name* as a whole number, or *default* if it is unset.
+
+    Args:
+        name (str): Name of the environment variable, e.g. ``"JINA_TPM_LIMIT"``.
+        default (int): Value used when the setting is missing or empty.
+
+    Returns:
+        int: The setting's value, or *default*.
+
+    Raises:
+        MissingConfigError: If the setting is present but not a whole number.
+            The message names the setting, never its value.
+    """
+    value = os.environ.get(name, "").strip()
+    if not value:
+        return default
+    try:
+        return int(value)
+    except ValueError:
+        raise MissingConfigError(
+            f"{name} must be a whole number.\n"
+            f"Please fix it in: {_ENV_PATH}"
+        ) from None

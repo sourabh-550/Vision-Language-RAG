@@ -26,6 +26,7 @@ import base64
 import json
 import logging
 import math
+import re
 import sys
 import time
 from abc import ABC, abstractmethod
@@ -34,7 +35,7 @@ from pathlib import Path
 from typing import Callable
 
 from .config import get_int, require
-from .ratelimit import ApiError, RateLimiter, request_with_retry
+from .ratelimit import ApiError, RateLimiter, RetryAfterTooLongError, request_with_retry
 from .search import SearchResult
 
 log = logging.getLogger(__name__)
@@ -250,7 +251,8 @@ class GroqPacer:
     Per minute (rolling 60 s): requests and *input* tokens, waited out by sleeping.
     Per day (rolling 24 h): requests and total tokens. Waiting hours makes no
     sense, so going over raises ``DailyLimitError``. The daily count only lives
-    in this process; Groq's own 429 still protects us after a restart.
+    in this process and misses earlier runs, so Groq's own daily-limit 429 is
+    turned into ``DailyLimitError`` too (see ``groq_daily_limit_message``).
     """
 
     def __init__(
@@ -297,6 +299,31 @@ class GroqPacer:
         """Remember a finished call: its input cost per minute, its total tokens per day."""
         self.minute.record(input_tokens)
         self.day.record(total_tokens)
+
+
+# Seen in a real 429 body (2026-10-08): "... on tokens per day (TPD): Limit 200000,
+# Used 198157, Requested 6508. Please try again in 33m35.28s." The RPD wording
+# is assumed to match; if it doesn't, the message falls back to retry-after only.
+_DAILY_LIMIT = re.compile(r"(tokens|requests) per day \((?:TPD|RPD)\): Limit (\d+), Used (\d+), Requested (\d+)")
+
+
+def groq_daily_limit_message(body: str, retry_after: float) -> str | None:
+    """Return a short message if Groq's 429 *body* is about a daily limit (TPD or RPD), else None.
+
+    Args:
+        body (str): The 429 response body.
+        retry_after (float): Groq's ``retry-after`` in seconds.
+    """
+    if "per day" not in body:
+        return None
+    minutes = math.ceil(retry_after / 60)
+    match = _DAILY_LIMIT.search(body)
+    if match is None:
+        return f"Groq daily limit reached; try again in about {minutes} min."
+    kind = match.group(1)
+    limit, used, requested = (int(match.group(i)) for i in (2, 3, 4))
+    return (f"Groq daily {kind[:-1]} limit reached ({used:,} of {limit:,} {kind} used in the last 24 h, "
+            f"this call needs {requested:,}); try again in about {minutes} min.")
 
 
 def image_data_uri(path: Path) -> str:
@@ -353,9 +380,10 @@ class GroqProvider(AnswerProvider):
     def generate(self, question: str, pages: list[tuple[int, Path]], retry_note: str | None = None) -> ProviderReply:
         """Make one paced Groq call and return the raw reply.
 
-        A 400 ``json_validate_failed`` (the model's output broke the strict
-        schema) is returned as a rejected reply, so ``answer()`` can retry it
-        like any other invalid reply.
+        The pacer is asked before every HTTP try, including retries after a
+        429 or 5xx. A 400 ``json_validate_failed`` (the model's output broke the
+        strict schema) is returned as a rejected reply, so ``answer()`` can retry
+        it like any other invalid reply. A daily-limit 429 raises ``DailyLimitError``.
         """
         url = require("GROQ_API_URL").rstrip("/") + "/chat/completions"
         headers = {"Authorization": f"Bearer {require('GROQ_API_KEY')}"}
@@ -370,21 +398,28 @@ class GroqProvider(AnswerProvider):
         }
         input_tokens = estimate_input_tokens(messages)
         pacer = self._get_pacer()
-        waited = pacer.acquire(input_tokens, input_tokens + MAX_COMPLETION_TOKENS)
+        waits: list[float] = []  # pacing and retry waits
 
-        retry_waits: list[float] = []
+        def pace() -> None:
+            waits.append(pacer.acquire(input_tokens, input_tokens + MAX_COMPLETION_TOKENS))
 
         def sleep(seconds: float) -> None:
-            retry_waits.append(seconds)
+            waits.append(seconds)
             self._sleep(seconds)
 
         t0 = time.monotonic()
         try:
-            response = request_with_retry("POST", url, headers, payload, service="Groq", sleep=sleep)
+            response = request_with_retry("POST", url, headers, payload, service="Groq",
+                                          sleep=sleep, before_try=pace)
+        except RetryAfterTooLongError as e:
+            message = groq_daily_limit_message(e.body, e.retry_after)
+            if message:
+                raise DailyLimitError(message) from e
+            raise
         except ApiError as e:
             if e.status == 400 and "json_validate_failed" in e.body:
                 pacer.record(input_tokens, input_tokens)
-                return ProviderReply(None, wait_seconds=waited + sum(retry_waits),
+                return ProviderReply(None, wait_seconds=sum(waits),
                                      rejected="the reply did not match the required JSON schema")
             raise
         body = response.json()
@@ -398,12 +433,12 @@ class GroqProvider(AnswerProvider):
         choice = body["choices"][0]
         log.info("Groq %s: %d pages, ~%d input tokens counted, usage %d/%d, %.1fs",
                  self.model, len(pages), input_tokens, usage.prompt_tokens, usage.completion_tokens,
-                 time.monotonic() - t0)
+                 max(time.monotonic() - t0 - sum(waits), 0.0))
         return ProviderReply(
             content=choice["message"].get("content"),
             usage=usage,
             finish_reason=choice.get("finish_reason"),
-            wait_seconds=waited + sum(retry_waits),
+            wait_seconds=sum(waits),
         )
 
 

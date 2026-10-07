@@ -38,6 +38,18 @@ class ApiError(RuntimeError):
         self.body = body
 
 
+class RetryAfterTooLongError(ApiError):
+    """The server asked us to wait longer than MAX_WAIT_SEC (e.g. a daily limit), so we gave up at once."""
+
+    def __init__(self, message: str, status: int, body: str, retry_after: float) -> None:
+        super().__init__(message, status, body)
+        self.retry_after = retry_after  # seconds, as the server sent it
+
+
+class RetriesExhaustedError(RuntimeError):
+    """Every try failed with a 429, a 5xx or a network error."""
+
+
 # --------------------------------------------------------------------------
 # Pacing
 # --------------------------------------------------------------------------
@@ -127,12 +139,14 @@ def request_with_retry(
     payload: dict | None,
     service: str,
     sleep: Callable[[float], None] = time.sleep,
+    before_try: Callable[[], object] | None = None,
 ) -> requests.Response:
     """Send one request and return its 200 response, retrying when that can help.
 
     Retries 429, 5xx and network errors up to MAX_TRIES times, waiting for
     ``retry-after`` when the server sends it and otherwise backing off
-    2, 4, 8... seconds (capped at MAX_WAIT_SEC).
+    2, 4, 8... seconds (capped at MAX_WAIT_SEC). A ``retry-after`` longer than
+    MAX_WAIT_SEC (a daily limit, say) is not waited out: the call fails at once.
 
     Args:
         method (str): "GET" or "POST".
@@ -141,16 +155,20 @@ def request_with_retry(
         payload (dict | None): JSON body, or None.
         service (str): Name used in errors and logs, e.g. "Jina" or "Groq".
         sleep: Function used to wait; replaced in tests.
+        before_try: Called before every try, retries included (e.g. a pacer's acquire).
 
     Returns:
         requests.Response: The HTTP 200 response.
 
     Raises:
         ApiError: On any other 4xx (the status and body are kept on the error).
-        RuntimeError: When every try failed.
+        RetryAfterTooLongError: When the server asks for a wait longer than MAX_WAIT_SEC.
+        RetriesExhaustedError: When every try failed.
     """
     backoff = 2.0
     for attempt in range(1, MAX_TRIES + 1):
+        if before_try is not None:
+            before_try()
         try:
             response = requests.request(method, url, headers=headers, json=payload, timeout=TIMEOUT_SEC)
         except (requests.Timeout, requests.ConnectionError) as e:
@@ -165,13 +183,22 @@ def request_with_retry(
                     response.text,
                 )
             reason = f"HTTP {response.status_code}"
-            wait = retry_after_seconds(response) or backoff
+            server_wait = retry_after_seconds(response)
             if response.status_code == 429:
                 # The body names the limit that was hit; log it with the raw retry-after (before the cap).
                 log.warning("%s 429: retry-after %s, body: %s",
                             service, response.headers.get("retry-after", "not sent"), response.text)
+            if server_wait is not None and server_wait > MAX_WAIT_SEC:
+                raise RetryAfterTooLongError(
+                    f"{service} asked us to wait {server_wait:.0f}s (HTTP {response.status_code}), "
+                    f"longer than the {MAX_WAIT_SEC}s we wait: {response.text[:500]}",
+                    response.status_code,
+                    response.text,
+                    server_wait,
+                )
+            wait = server_wait or backoff
         if attempt == MAX_TRIES:
-            raise RuntimeError(f"{service} request failed after {MAX_TRIES} tries: {reason}")
+            raise RetriesExhaustedError(f"{service} request failed after {MAX_TRIES} tries: {reason}")
         wait = min(wait, MAX_WAIT_SEC)
         log.warning("%s %s; waiting %.0fs before try %d/%d", service, reason, wait, attempt + 1, MAX_TRIES)
         sleep(wait)

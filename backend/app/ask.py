@@ -33,7 +33,7 @@ from .answer import MAX_PAGES, Answer, AnswerError, DailyLimitError, answer, get
 from .config import MissingConfigError, require
 from .doc_store import PdfError, check_pdf, index_pdf
 from .embed_v4 import stats
-from .ratelimit import ApiError
+from .ratelimit import ApiError, RetriesExhaustedError
 from .search import DEFAULT_TOP_K, SearchResult, search
 
 # Everything a run can need: Jina for the pages and the question, Groq for the answer.
@@ -297,8 +297,9 @@ def interactive(doc: Document, args: argparse.Namespace) -> int:
 
     The answer provider and its pacer are shared by every question in this
     process, so a second question within the same minute waits correctly.
-    A question whose answer fails is reported and the loop goes on; the daily
-    Groq limit ends the session, because it will not come back today.
+    A question whose answer fails (invalid reply, API error, or every HTTP try
+    failed) is reported and the loop goes on; the daily Groq limit ends the
+    session, because it will not come back soon.
 
     Returns:
         int: The exit code (0, or 1 after the daily limit).
@@ -319,7 +320,7 @@ def interactive(doc: Document, args: argparse.Namespace) -> int:
         except DailyLimitError as e:
             print(f"Error: {e}", file=sys.stderr)
             return 1
-        except (AnswerError, ApiError) as e:
+        except (AnswerError, ApiError, RetriesExhaustedError) as e:
             print(f"Error: {friendly_error(e) or e}", file=sys.stderr)
             continue
         print(format_outcome(outcome, args.rerank, args.show_scores))

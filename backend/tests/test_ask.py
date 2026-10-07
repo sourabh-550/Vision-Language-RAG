@@ -16,7 +16,7 @@ import pytest
 
 from backend.app import ask
 from backend.app.answer import Answer, AnswerError, Citation, DailyLimitError, Usage
-from backend.app.ratelimit import ApiError
+from backend.app.ratelimit import ApiError, RetriesExhaustedError
 from backend.app.search import SearchResult
 
 QUESTION = "What was the revenue in FY 2021?"
@@ -331,6 +331,16 @@ def test_interactive_goes_on_after_a_failed_answer(fake, pdf, monkeypatch, capsy
     assert fake.questions == ["bad", "good"]
     out, err = capsys.readouterr()
     assert "Error: groq gave an invalid reply twice" in err
+    assert "Answer   : 1,450 crore" in out
+
+
+def test_interactive_goes_on_after_every_http_try_failed(fake, pdf, monkeypatch, capsys):
+    fake.answer_errors["flaky"] = RetriesExhaustedError("Groq request failed after 5 tries: HTTP 503")
+    feed_input(monkeypatch, ["flaky", "good", "quit"])
+    assert ask.main(["--pdf", str(pdf), "-i"]) == 0
+    assert fake.questions == ["flaky", "good"]
+    out, err = capsys.readouterr()
+    assert "Error: Groq request failed after 5 tries: HTTP 503" in err
     assert "Answer   : 1,450 crore" in out
 
 

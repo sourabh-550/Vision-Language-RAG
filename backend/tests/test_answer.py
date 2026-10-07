@@ -25,9 +25,10 @@ from backend.app.answer import (
     answer,
     build_messages,
     estimate_input_tokens,
+    groq_daily_limit_message,
     validate_reply,
 )
-from backend.app.ratelimit import ApiError
+from backend.app.ratelimit import ApiError, RetryAfterTooLongError
 from backend.app.search import SearchResult
 
 QUESTION = "What was the revenue in FY 2021?"
@@ -385,3 +386,73 @@ def test_5xx_backs_off(tmp_path, http, provider, clock):
     result = answer(QUESTION, make_results(tmp_path, SENT), provider)
     assert clock.slept == [2.0, 4.0]
     assert result.found is True
+
+
+def test_pacer_is_asked_before_every_http_try(tmp_path, http, provider):
+    pacer = provider._get_pacer()
+    asked = []
+    real_acquire = pacer.acquire
+    pacer.acquire = lambda *args: asked.append(args) or real_acquire(*args)
+    http.queue = [FakeResponse(429, {"error": {"message": "Rate limit reached"}}, {"retry-after": "10"}),
+                  FakeResponse(503, {}), groq_ok(VALID)]
+    answer(QUESTION, make_results(tmp_path, SENT), provider)
+    assert len(asked) == 3 == len(http.sent)
+    assert len(pacer.minute._events) == 1  # only the successful try is recorded
+
+
+def test_pacer_wait_before_a_retry_is_counted(tmp_path, http, provider, clock):
+    # Something else used the minute's budget while we waited for retry-after.
+    pacer = provider._get_pacer()
+
+    def sleep(seconds):
+        clock.sleep(seconds)
+        if not pacer.minute._events:
+            pacer.record(6_500, 6_500)  # at t = 10
+
+    provider._sleep = sleep
+    http.queue = [FakeResponse(429, {"error": {"message": "Rate limit reached"}}, {"retry-after": "10"}),
+                  groq_ok(VALID)]
+    result = answer(QUESTION, make_results(tmp_path, SENT), provider)
+    assert clock.slept == [10.0, pytest.approx(60.0)]  # retry-after, then the pacer until t = 70
+    assert result.wait_seconds == pytest.approx(70.0)
+
+
+TPD_BODY = json.dumps({"error": {
+    "message": "Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_test` service tier "
+               "`on_demand` on tokens per day (TPD): Limit 200000, Used 198157, Requested 6508. "
+               "Please try again in 33m35.28s.",
+    "type": "tokens", "code": "rate_limit_exceeded"}})
+
+
+def test_daily_limit_429_raises_daily_limit_error_without_waiting(tmp_path, http, provider, clock):
+    http.queue = [FakeResponse(429, None, {"retry-after": "2016"}), groq_ok(VALID)]
+    http.queue[0].text = TPD_BODY
+    with pytest.raises(DailyLimitError) as info:
+        answer(QUESTION, make_results(tmp_path, SENT), provider)
+    assert str(info.value) == ("Groq daily token limit reached (198,157 of 200,000 tokens used in the last 24 h, "
+                               "this call needs 6,508); try again in about 34 min.")
+    assert clock.slept == []
+    assert len(http.sent) == 1
+
+
+def test_other_long_429_stays_an_api_error(tmp_path, http, provider, clock):
+    body = {"error": {"message": "Rate limit reached ... on tokens per minute (TPM): Limit 8000"}}
+    http.queue = [FakeResponse(429, body, {"retry-after": "300"}), groq_ok(VALID)]
+    with pytest.raises(RetryAfterTooLongError) as info:
+        answer(QUESTION, make_results(tmp_path, SENT), provider)
+    assert not isinstance(info.value, DailyLimitError)
+    assert info.value.retry_after == 300.0
+    assert clock.slept == []
+
+
+@pytest.mark.parametrize("body, retry_after, expected", [
+    (TPD_BODY, 2016, "Groq daily token limit reached (198,157 of 200,000 tokens used in the last 24 h, "
+                     "this call needs 6,508); try again in about 34 min."),
+    ("... on requests per day (RPD): Limit 1000, Used 1000, Requested 1. ...", 600,
+     "Groq daily request limit reached (1,000 of 1,000 requests used in the last 24 h, "
+     "this call needs 1); try again in about 10 min."),
+    ("Rate limit reached ... per day, wording changed", 61, "Groq daily limit reached; try again in about 2 min."),
+    ("Rate limit reached ... on tokens per minute (TPM): Limit 8000", 300, None),
+])
+def test_groq_daily_limit_message(body, retry_after, expected):
+    assert groq_daily_limit_message(body, retry_after) == expected

@@ -53,6 +53,16 @@ def test_429_honors_retry_after(http):
     assert slept == [10.0]
 
 
+def test_429_logs_body_and_uncapped_retry_after(http, caplog):
+    slept = []
+    body = '{"error": {"message": "Rate limit reached ... tokens per day (TPD): Limit 200000"}}'
+    http.extend([FakeResponse(429, {"retry-after": "412"}, body), FakeResponse(200)])
+    with caplog.at_level("WARNING", logger="backend.app.ratelimit"):
+        call(slept)
+    assert slept == [ratelimit.MAX_WAIT_SEC]  # the wait itself is still capped
+    assert f"Test 429: retry-after 412, body: {body}" in caplog.messages
+
+
 def test_429_without_retry_after_backs_off(http):
     slept = []
     http.extend([FakeResponse(429), FakeResponse(429), FakeResponse(200)])

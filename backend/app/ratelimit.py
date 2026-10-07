@@ -166,6 +166,10 @@ def request_with_retry(
                 )
             reason = f"HTTP {response.status_code}"
             wait = retry_after_seconds(response) or backoff
+            if response.status_code == 429:
+                # The body names the limit that was hit; log it with the raw retry-after (before the cap).
+                log.warning("%s 429: retry-after %s, body: %s",
+                            service, response.headers.get("retry-after", "not sent"), response.text)
         if attempt == MAX_TRIES:
             raise RuntimeError(f"{service} request failed after {MAX_TRIES} tries: {reason}")
         wait = min(wait, MAX_WAIT_SEC)

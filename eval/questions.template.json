@@ -1,0 +1,37 @@
+{
+  "pdfs": {
+    "vision_rag_5_page_test_document.pdf": {
+      "source_url": null,
+      "sha256": "5b73880cf3ccfe3a53c0f765f93a0bc00cfbe27969066664b2c78f4703cfeb7a"
+    }
+  },
+  "questions": [
+    {
+      "id": "sample-01",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "question": "How many employees work in South India?",
+      "type": "table",
+      "expected_pages": [3],
+      "expected_answer": "120",
+      "note": "Store Network table, Employees column."
+    },
+    {
+      "id": "sample-02",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "question": "What was SmartRetail's revenue in FY 2021?",
+      "type": "chart",
+      "expected_pages": [2],
+      "expected_answer": "1,450 crore",
+      "note": "Only in the bar chart label (1450); the text gives FY 2020 and FY 2024 only."
+    },
+    {
+      "id": "sample-03",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "question": "What is SmartRetail's market share in Europe?",
+      "type": "unanswerable",
+      "expected_pages": [],
+      "expected_answer": "",
+      "note": "The report covers India only."
+    }
+  ]
+}

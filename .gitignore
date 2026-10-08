@@ -20,6 +20,11 @@ backend/data/*
 !backend/data/.gitkeep
 !backend/data/vision_rag_5_page_test_document.pdf
 
+# Third-party evaluation PDFs: not ours to redistribute. Download them from the
+# source_url recorded in eval/questions*.json. Question files are committed.
+eval/pdfs/*
+!eval/pdfs/.gitkeep
+
 # Node / Next.js
 frontend/node_modules/
 frontend/.next/

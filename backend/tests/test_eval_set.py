@@ -361,9 +361,29 @@ def test_main_ok_and_error(tmp_path, dirs, valid, monkeypatch, capsys):
     assert eval_set.main([str(write(tmp_path, valid))]) == 0
     out = capsys.readouterr().out
     assert "OK: 3 questions on 2 PDFs" in out
-    assert "report.pdf: 3 pages, 1 questions" in out
+    assert "report.pdf: 3 pages, 1 question (" in out
+    assert "sample.pdf: 2 pages, 2 questions (" in out
     assert "types: table 1, chart 1, text 0, unanswerable 1" in out
 
     valid["questions"][2]["expected_pages"] = [1]
     assert eval_set.main([str(write(tmp_path, valid))]) == 1
     assert "unanswerable question must have expected_pages []" in capsys.readouterr().err
+
+
+def test_summary_singular(tmp_path, dirs, valid, monkeypatch, capsys):
+    # One PDF with one page and one question: no "1 PDFs", "1 pages" or "1 questions".
+    monkeypatch.setattr(eval_set, "PDF_DIRS", dirs)
+    one = make_pdf(dirs[0] / "one.pdf", 1)
+    data = {
+        "pdfs": {"one.pdf": {"source_url": None, "sha256": file_sha256(one)}},
+        "questions": [dict(valid["questions"][0], pdf="one.pdf", expected_pages=[1])],
+    }
+    assert eval_set.main([str(write(tmp_path, data))]) == 0
+    out = capsys.readouterr().out
+    assert "OK: 1 question on 1 PDF\n" in out
+    assert "one.pdf: 1 page, 1 question (" in out
+
+
+@pytest.mark.parametrize("count, expected", [(0, "0 PDFs"), (1, "1 PDF"), (2, "2 PDFs")])
+def test_plural(count, expected):
+    assert eval_set.plural(count, "PDF") == expected

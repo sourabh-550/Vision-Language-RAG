@@ -1,0 +1,45 @@
+{
+  "pdfs": {
+    "vision_rag_5_page_test_document.pdf": {
+      "source_url": null,
+      "sha256": "5b73880cf3ccfe3a53c0f765f93a0bc00cfbe27969066664b2c78f4703cfeb7a"
+    },
+    "infosys_q1fy27.pdf": {
+      "source_url": "https://arihantresearch.arihantcapital.com/Mumbai_Research/INFY_Q1FY27_Result%20Update%20.pdf",
+      "sha256": "e828e4856fbfc9500970d53cc942e48b4a2de46623dc688310d0244c9f64dff7"
+    },
+    "attention_paper.pdf": {
+      "source_url": "https://arxiv.org/pdf/1706.03762",
+      "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697"
+    }
+  },
+  "questions": [
+    {
+      "id": "sample-01",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "question": "How many employees work in South India?",
+      "type": "table",
+      "expected_pages": [3],
+      "expected_answer": "120",
+      "note": "Store Network table, Employees column."
+    },
+    {
+      "id": "sample-02",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "question": "What was SmartRetail's revenue in FY 2021?",
+      "type": "chart",
+      "expected_pages": [2],
+      "expected_answer": "1,450 crore",
+      "note": "Only in the bar chart label (1450); the text gives FY 2020 and FY 2024 only."
+    },
+    {
+      "id": "sample-03",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "question": "What is SmartRetail's market share in Europe?",
+      "type": "unanswerable",
+      "expected_pages": [],
+      "expected_answer": "",
+      "note": "The report covers India only."
+    }
+  ]
+}

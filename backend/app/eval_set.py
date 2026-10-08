@@ -324,14 +324,21 @@ def load_eval_set(path: str | os.PathLike = DEFAULT_QUESTIONS, pdf_dirs: tuple[P
     return EvalSet(pdfs=pdfs, questions=questions)
 
 
+def plural(count: int, word: str) -> str:
+    """Return e.g. "1 PDF", "2 PDFs", "0 questions": add "s" unless *count* is 1."""
+    return f"{count} {word}" if count == 1 else f"{count} {word}s"
+
+
 def summary(eval_set: EvalSet) -> str:
     """Return a short report: each PDF with its folder, pages and question count, then counts per type."""
     per_pdf = Counter(q.pdf for q in eval_set.questions)
     per_type = Counter(q.type for q in eval_set.questions)
-    lines = [f"OK: {len(eval_set.questions)} questions on {len(eval_set.pdfs)} PDFs"]
+    lines = [f"OK: {plural(len(eval_set.questions), 'question')} on {plural(len(eval_set.pdfs), 'PDF')}"]
     for name, pdf in eval_set.pdfs.items():
         folder = pdf.path.parent.relative_to(_REPO) if pdf.path.is_relative_to(_REPO) else pdf.path.parent
-        lines.append(f"  {name}: {pdf.page_count} pages, {per_pdf[name]} questions ({folder.as_posix()}/)")
+        lines.append(
+            f"  {name}: {plural(pdf.page_count, 'page')}, {plural(per_pdf[name], 'question')} ({folder.as_posix()}/)"
+        )
     lines.append("  types: " + ", ".join(f"{t} {per_type[t]}" for t in QUESTION_TYPES))
     return "\n".join(lines)
 

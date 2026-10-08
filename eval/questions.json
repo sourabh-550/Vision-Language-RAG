@@ -40,6 +40,78 @@
       "expected_pages": [],
       "expected_answer": "",
       "note": "The report covers India only."
+    },
+    {
+      "id": "infy-01",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What was Infosys' Q1FY27 revenue in USD?",
+      "type": "table",
+      "expected_pages": [1, 2, 3],
+      "expected_answer": "USD 5,082 Mn",
+      "note": "Also stated in the page 1 and page 3 text."
+    },
+    {
+      "id": "infy-02",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What was the revised FY27 revenue growth guidance?",
+      "type": "text",
+      "expected_pages": [1, 3, 4],
+      "expected_answer": "1.5-3% in constant currency (cut from 1.5-3.5%)",
+      "note": "Page 4 has it in a chart title."
+    },
+    {
+      "id": "infy-03",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What percentage of revenue came from AI services?",
+      "type": "text",
+      "expected_pages": [1, 3],
+      "expected_answer": "8.2%",
+      "note": ""
+    },
+    {
+      "id": "infy-04",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What was Infosys' Q1FY27 adjusted PAT?",
+      "type": "table",
+      "expected_pages": [1, 2],
+      "expected_answer": "INR 7,775 Cr (INR 77,750 Mn)",
+      "note": "Page 1 says INR 77,750 Mn; page 2 table says 7,775 (INR Cr)."
+    },
+    {
+      "id": "infy-05",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "How much was Infosys' Q1FY27 free cash flow?",
+      "type": "text",
+      "expected_pages": [1, 3],
+      "expected_answer": "USD 955 Mn",
+      "note": ""
+    },
+    {
+      "id": "infy-06",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "Which business segment had the highest year-on-year revenue growth in Q1FY27?",
+      "type": "table",
+      "expected_pages": [2],
+      "expected_answer": "Life Sciences (23.6% YoY)",
+      "note": "Hard negative: pages 1 and 3 call FS and EURS the strongest verticals."
+    },
+    {
+      "id": "infy-07",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What was the total large-deal TCV in Q1FY27?",
+      "type": "text",
+      "expected_pages": [1, 3],
+      "expected_answer": "USD 3.6 Bn",
+      "note": ""
+    },
+    {
+      "id": "infy-08",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What target price did Arihant Capital give for Infosys?",
+      "type": "text",
+      "expected_pages": [1],
+      "expected_answer": "INR 1,421",
+      "note": ""
     }
   ]
 }

@@ -82,3 +82,28 @@ It prints `OK` with counts per PDF and per type, or lists every problem at once:
 - duplicate or badly formed ids
 - an unknown `type`
 - an unanswerable question with pages or answer text, or an answerable one without them
+
+## Results (`results/`, committed)
+
+`python -m backend.app.eval_retrieval` compares page retrieval on every question (Jina only, no Groq):
+
+- **clip-v2**: the `jina-clip-v2` baseline, full-size pages, cosine.
+- **v4 single**: Jina v4 single vectors, cosine (FAISS stage 1 only).
+- **v4 + MaxSim**: the real pipeline (FAISS top 20, reranked by MaxSim).
+
+Each run writes two files named by its UTC time:
+
+| File | What it holds |
+|---|---|
+| `retrieval_<YYYYMMDD-HHMMSSZ>.json` | Everything, for the report: git commit, questions-file hash, PDFs (hash, doc_id, pages), models and settings, the summary tables, every question's full page ranking and scores per method, and the Jina tokens used. |
+| `retrieval_<YYYYMMDD-HHMMSSZ>.md` | The same tables in Markdown, ready to paste. |
+
+Metrics (answerable questions only), overall, per PDF and per question type:
+
+- **hit@1 / hit@3**: share of questions where **any** expected page is in the top 1 / top 3.
+- **MRR**: mean of 1 / (rank of the first expected page).
+- **chance**: what a random page order would score, given each question's page count and number of expected pages. In a 5-page PDF, a one-page answer is in a random top 3 60% of the time, so always compare against this column.
+
+Unanswerable questions have no correct page; the `.md` lists each method's top page and score for them, next to the scores on answerable questions.
+
+A rerun costs 0 tokens (every embedding is cached). `--expect-cached --no-save` checks that and writes nothing.

@@ -225,8 +225,8 @@ _limiter: RateLimiter | None = None
 _image_token_estimate = FIRST_IMAGE_TOKEN_ESTIMATE
 
 
-def _get_limiter() -> RateLimiter:
-    """Return the shared limiter, creating it from config on first use."""
+def get_limiter() -> RateLimiter:
+    """Return the Jina limiter shared by v4 and clip-v2 (same key, same limits), created on first use."""
     global _limiter
     if _limiter is None:
         _limiter = RateLimiter(get_int("JINA_RPM_LIMIT", DEFAULT_RPM), get_int("JINA_TPM_LIMIT", DEFAULT_TPM))
@@ -315,7 +315,7 @@ def _embed_one(kind: str, data: bytes, task: str, mode: str) -> np.ndarray:
     if mode == "multi":
         payload["return_multivector"] = True
 
-    limiter = _get_limiter()
+    limiter = get_limiter()
     estimate = _estimate_tokens(kind, data)
     limiter.acquire(estimate)
     t0 = time.monotonic()

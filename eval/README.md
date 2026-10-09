@@ -9,6 +9,7 @@ Hand-written test questions for comparing retrieval (clip-v2, v4 single, v4 + Ma
 | `questions.template.json` | yes | The format, with 3 example questions on the sample PDF |
 | `questions.json` | yes | The real question set (start by copying the template) |
 | `pdfs/` | **no** | Third-party PDFs (Infosys report, Attention paper). Download them from each `source_url`. |
+| `results/` | yes | Retrieval comparison results, one `.json` + `.md` pair per run (see [Results](#results-results-committed) below). |
 
 ## Where the PDFs are found
 
@@ -50,7 +51,7 @@ A name found in neither folder is an error, and so is a name found in both, so a
 
 **`questions`**: every field is required except `note`.
 
-- `id`: unique; letters, digits, `-` and `_` only. Suggested: `sample-01`, `infosys-01`, `attn-01`.
+- `id`: unique; letters, digits, `-` and `_` only. Used in `questions.json`: `sample-01`, `infy-01`, `attn-01`.
 - `pdf`: a file name listed under `pdfs`.
 - `question`: written the way a user would ask it.
 - `type`: what the answer is in:

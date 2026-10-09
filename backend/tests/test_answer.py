@@ -286,6 +286,16 @@ def test_json_validate_failed_is_retried(tmp_path, http, provider):
     assert result.found is True
 
 
+def test_json_validate_failed_keeps_the_error_body(tmp_path, http, provider):
+    error = {"error": {"message": "Failed to generate JSON", "type": "invalid_request_error",
+                       "code": "json_validate_failed"}}
+    http.queue = [FakeResponse(400, error)]
+    image = make_results(tmp_path, SENT)[0].image
+    reply_ = provider.generate(QUESTION, [(2, image)])
+    assert reply_.content is None and reply_.rejected
+    assert json.loads(reply_.error_body) == error
+
+
 def test_other_400_is_not_retried(tmp_path, http, provider):
     http.queue = [FakeResponse(400, {"error": {"message": "bad model", "code": "model_not_found"}}), groq_ok(VALID)]
     with pytest.raises(ApiError) as info:

@@ -1,0 +1,252 @@
+"""Unit tests for backend/app/quote_check.py, plus the allow-list test that keeps
+the PDF text layer out of the image pipeline. No API calls, no key.
+
+The PDFs are tiny real files made with PyMuPDF in a temporary folder.
+
+Run from the repo root:
+    python -m pytest backend/tests
+"""
+
+import ast
+import io
+from pathlib import Path
+
+import pymupdf
+import pytest
+from PIL import Image
+
+from backend.app.quote_check import (
+    PICTURE_MIN_COVER,
+    check_quote,
+    numbers_in,
+    page_from_text,
+    read_page,
+    squash,
+)
+
+APP_DIR = Path(__file__).resolve().parent.parent / "app"
+
+# The sample PDF's page 2 text layer, as PyMuPDF gives it (₹ comes out as "I").
+SAMPLE_P2 = (
+    "2.1 Revenue Trend\nRevenue increased consistently from I1,200 crore in FY 2020 to I2,480 crore in FY 2024. "
+    "FY 2024 was\nthe strongest year in the five-year period.\n1200\nFY20\n1450\nFY21\n1800\nFY22\n"
+    "Total Revenue (I Crore)\nEBITDA Margin\n18.5%\n21.0%\n+2.5 pp\n"
+)
+
+
+def check(text: str, quote: str, **pictures):
+    return check_quote(page_from_text(text, **pictures), quote)
+
+
+# --------------------------------------------------------------------------
+# Normalizing
+# --------------------------------------------------------------------------
+
+def test_squash_keeps_letters_digits_and_decimal_points_only():
+    assert squash("EBITDA Margin\n18.5%\n21.0%\n+2.5 pp") == "ebitdamargin18.521.02.5pp"
+    assert squash("₹1,450 Cr.") == "1450cr"
+    assert squash("End of sentence. Next") == "endofsentencenext"
+
+
+def test_superscripts_and_carets_become_inline_digits_like_the_text_layer():
+    assert squash("3.3 × 10¹⁸") == squash("3.3 · 1018") == squash("3.3 x 10^18") == "3.31018"
+
+
+def test_numbers_in_drops_thousands_commas():
+    assert numbers_in("I1,200 crore, 1,00,000 and 18.5\n21.0") == ["1200", "100000", "18.5", "21.0"]
+
+
+# --------------------------------------------------------------------------
+# Matching
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("quote", [
+    "EBITDA Margin 18.5% 21.0% +2.5 pp",  # a table row joined with spaces
+    "1450",  # a chart label
+    "■1,200 crore in FY 2020",  # missing glyph where ₹ should be
+    "TOTAL REVENUE",  # case
+    "18.5 %",  # spacing
+])
+def test_exact_matches(quote):
+    result = check(SAMPLE_P2, quote)
+    assert (result.status, result.match) == ("verified", "exact")
+
+
+def test_fuzzy_match_allows_a_small_difference():
+    # "from ₹1,200" vs the text layer's "from I1,200": one extra letter.
+    result = check(SAMPLE_P2, "from ₹1,200 crore")
+    assert (result.status, result.match) == ("verified", "fuzzy")
+    assert result.similarity >= 0.9
+
+
+def test_short_quotes_must_be_exact():
+    # Only one letter off, but too short (< 12 squashed characters) for fuzzy.
+    assert check(SAMPLE_P2, "FY 2024 wos").status == "not_found"
+
+
+def test_paraphrase_is_not_found():
+    assert check("Revenue (Mn USD)\n5,082\n5,040", "Infosys reported revenue of USD 5,082 Mn").status == "not_found"
+
+
+def test_a_changed_number_is_not_found_even_when_the_rest_matches():
+    # The real invented answer: the chart says 1800, the model quoted 1600.
+    result = check(SAMPLE_P2, "1600")
+    assert result.status == "not_found"
+    assert result.missing_numbers == ("1600",)
+    assert result.invented
+    # Fuzzy would accept the long quote by similarity alone; the number rule rejects it.
+    long = check(SAMPLE_P2, "Revenue increased consistently from ■1,600 crore in FY 2020")
+    assert long.status == "not_found" and long.missing_numbers == ("1600",)
+
+
+# Change 2: squashing joins neighbouring numbers, so whole numbers are checked in exact mode too.
+def test_450_is_not_found_inside_1450():
+    result = check("1200\nFY20\n1450\nFY21", "450")
+    assert "450" in squash("1200\nFY20\n1450\nFY21")  # the squashed substring is there...
+    assert result.status == "not_found" and result.missing_numbers == ("450",)  # ...but not as a number
+
+
+def test_1600_is_not_found_inside_16000():
+    result = check("Total 16000 units", "1600")
+    assert result.status == "not_found" and result.missing_numbers == ("1600",)
+
+
+def test_5_2_is_not_found_inside_neighbouring_cells():
+    result = check("EBITDA Margin\n18.5\n21.0", "5.2")
+    assert result.status == "not_found" and result.missing_numbers == ("5.2",)
+
+
+def test_number_written_differently_still_counts_as_the_same_number():
+    assert check("Revenue 1,450", "1450").status == "verified"
+    assert check("margin 21.0%", "margin 21%").status == "verified"
+
+
+def test_ellipsis_splits_the_quote_and_every_piece_must_match():
+    good = check(SAMPLE_P2, "Revenue increased consistently ... the strongest year")
+    assert good.status == "verified"
+    bad = check(SAMPLE_P2, "Revenue increased consistently … the weakest year ever seen")
+    assert bad.status == "not_found"
+
+
+def test_page_without_text_layer():
+    result = check("  \n \n", "anything")
+    assert result.status == "no_text_layer"
+    assert not result.invented
+
+
+def test_empty_quote_is_not_found():
+    assert check(SAMPLE_P2, " ... ").status == "not_found"
+
+
+def test_not_found_on_a_page_with_big_pictures_is_not_counted_as_invented():
+    big = check(SAMPLE_P2, "Mask (opt.)", picture_count=1, picture_cover=0.25)
+    assert big.status == "not_found" and big.page_has_pictures and not big.invented
+    small = check(SAMPLE_P2, "Mask (opt.)", picture_count=1, picture_cover=0.02)
+    assert small.status == "not_found" and not small.page_has_pictures and small.invented
+    assert small.page_picture_count == 1 and small.page_picture_cover == 0.02
+
+
+# --------------------------------------------------------------------------
+# Real PDFs
+# --------------------------------------------------------------------------
+
+def _png(width: int, height: int) -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (width, height), (200, 30, 30)).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+@pytest.fixture
+def pdf(tmp_path):
+    """A 4-page A4 PDF: text; blank; text + a logo-sized picture; text + a half-page picture."""
+    path = tmp_path / "test.pdf"
+    doc = pymupdf.open()
+    page = doc.new_page(width=595, height=842)
+    page.insert_text((72, 72), "Total Revenue 1,450 crore")
+    doc.new_page(width=595, height=842)
+    page = doc.new_page(width=595, height=842)
+    page.insert_text((72, 200), "Quarterly report")
+    page.insert_image(pymupdf.Rect(40, 40, 140, 80), stream=_png(100, 40))  # 100 x 40 pt: 0.8% of the page
+    page = doc.new_page(width=595, height=842)
+    page.insert_text((72, 72), "Figure 2")
+    page.insert_image(pymupdf.Rect(0, 100, 595, 521), stream=_png(300, 200))  # about half the page
+    doc.save(path)
+    doc.close()
+    return path
+
+
+def test_read_page_text_and_numbers(pdf):
+    page = read_page(pdf, 1)
+    assert page.has_text and page.picture_count == 0
+    assert check_quote(page, "Total Revenue 1450 Crore").status == "verified"
+
+
+def test_blank_pdf_page_has_no_text_layer(pdf):
+    assert check_quote(read_page(pdf, 2), "Total Revenue").status == "no_text_layer"
+
+
+def test_logo_sized_picture_does_not_count_as_pictures(pdf):
+    page = read_page(pdf, 3)
+    assert page.picture_count == 1
+    assert 0 < page.picture_cover < PICTURE_MIN_COVER
+    result = check_quote(page, "Annual revenue 9,999")
+    assert result.status == "not_found" and result.invented
+
+
+def test_half_page_picture_counts_as_pictures(pdf):
+    page = read_page(pdf, 4)
+    assert page.picture_count == 1 and 0.4 < page.picture_cover < 0.6  # aspect ratio kept: ~47%
+    result = check_quote(page, "Mask (opt.)")
+    assert result.status == "not_found" and not result.invented
+
+
+def test_read_page_out_of_range(pdf):
+    with pytest.raises(ValueError, match="out of range"):
+        read_page(pdf, 5)
+
+
+# --------------------------------------------------------------------------
+# Image-only rule: an allow-list for the text layer
+# --------------------------------------------------------------------------
+
+TEXT_LAYER_CALLS = {"get_text", "get_textpage", "get_text_words", "get_text_blocks", "search_for", "get_textbox"}
+ALLOWED_TEXT_LAYER = {"quote_check.py"}
+ALLOWED_QUOTE_CHECK_IMPORTERS = {"eval_answers.py"}
+
+
+def _modules():
+    return sorted(APP_DIR.glob("*.py"))
+
+
+def test_only_quote_check_reads_the_text_layer():
+    offenders = []
+    for path in _modules():
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        names = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+        names |= {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+        if names & TEXT_LAYER_CALLS and path.name not in ALLOWED_TEXT_LAYER:
+            offenders.append(f"{path.name}: {sorted(names & TEXT_LAYER_CALLS)}")
+    assert not offenders, "Only quote_check.py may read the PDF text layer: " + "; ".join(offenders)
+
+
+def test_only_eval_answers_imports_quote_check():
+    offenders = []
+    for path in _modules():
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                imported = (node.module or "").split(".")[-1]
+                hits = imported == "quote_check" or any(a.name == "quote_check" for a in node.names)
+            elif isinstance(node, ast.Import):
+                hits = any(a.name.split(".")[-1] == "quote_check" for a in node.names)
+            else:
+                continue
+            if hits and path.name not in ALLOWED_QUOTE_CHECK_IMPORTERS:
+                offenders.append(path.name)
+    assert not offenders, "Only eval_answers.py may import quote_check: " + ", ".join(offenders)
+
+
+def test_allow_list_scan_sees_the_allowed_module():
+    # Guard against a scan that silently finds nothing.
+    assert "get_text" in (APP_DIR / "quote_check.py").read_text(encoding="utf-8")
+    assert len(_modules()) > 10

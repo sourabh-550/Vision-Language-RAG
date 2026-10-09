@@ -143,6 +143,7 @@ class ProviderReply:
     finish_reason: str | None = None
     wait_seconds: float = 0.0
     rejected: str | None = None  # set when the provider itself rejected the output (no content)
+    error_body: str | None = None  # the provider's raw error body when it rejected the output
 
 
 # --------------------------------------------------------------------------
@@ -382,8 +383,9 @@ class GroqProvider(AnswerProvider):
 
         The pacer is asked before every HTTP try, including retries after a
         429 or 5xx. A 400 ``json_validate_failed`` (the model's output broke the
-        strict schema) is returned as a rejected reply, so ``answer()`` can retry
-        it like any other invalid reply. A daily-limit 429 raises ``DailyLimitError``.
+        strict schema) is returned as a rejected reply (with Groq's raw error
+        body in ``error_body``), so ``answer()`` can retry it like any other
+        invalid reply. A daily-limit 429 raises ``DailyLimitError``.
         """
         url = require("GROQ_API_URL").rstrip("/") + "/chat/completions"
         headers = {"Authorization": f"Bearer {require('GROQ_API_KEY')}"}
@@ -420,7 +422,8 @@ class GroqProvider(AnswerProvider):
             if e.status == 400 and "json_validate_failed" in e.body:
                 pacer.record(input_tokens, input_tokens)
                 return ProviderReply(None, wait_seconds=sum(waits),
-                                     rejected="the reply did not match the required JSON schema")
+                                     rejected="the reply did not match the required JSON schema",
+                                     error_body=e.body)
             raise
         body = response.json()
         raw_usage = body.get("usage", {})

@@ -212,18 +212,55 @@ def _snapshot(s) -> tuple[int, int, int]:
     return s.api_calls, s.cache_hits, s.tokens
 
 
-def git_info() -> dict:
-    """Return the current commit and whether the working tree has changes (read-only git calls)."""
+def porcelain_paths(output: str) -> list[str]:
+    """Return the changed or untracked paths in ``git status --porcelain=v1 -z`` *output*, sorted.
+
+    Each entry is "XY path"; a rename or copy (R / C in XY) is followed by an
+    extra entry with the old path, which is skipped. Paths are repo-relative
+    with "/" separators. Gitignored files never appear.
+    """
+    entries = output.split("\0")
+    paths, i = set(), 0
+    while i < len(entries):
+        entry = entries[i]
+        i += 1
+        if len(entry) < 4:
+            continue
+        paths.add(entry[3:])
+        if "R" in entry[:2] or "C" in entry[:2]:
+            i += 1  # skip the old path
+    return sorted(paths)
+
+
+def is_ignored(path: str, ignore: tuple[str, ...]) -> bool:
+    """True if *path* is one of *ignore*, or inside one of its folders (entries ending in "/")."""
+    return any(path == rule or (rule.endswith("/") and path.startswith(rule)) for rule in ignore)
+
+
+def git_info(ignore: tuple[str, ...] = ()) -> dict:
+    """Return the current commit and the uncommitted changes (read-only git calls).
+
+    The tree is dirty when ``git status`` lists any changed, staged or
+    untracked file that is not gitignored, except paths in *ignore* (for
+    example files the evaluation itself writes).
+
+    Returns:
+        dict: ``commit`` (short hash), ``dirty`` (bool) and ``dirty_paths``
+            (the files that made it dirty); None values if git is unavailable.
+    """
     def git(*args: str) -> str | None:
         try:
             done = subprocess.run(["git", *args], cwd=_REPO, capture_output=True, text=True, timeout=10, check=True)
         except (OSError, subprocess.SubprocessError):
             return None
-        return done.stdout.strip()
+        return done.stdout
 
     commit = git("rev-parse", "--short", "HEAD")
-    status = git("status", "--porcelain")
-    return {"commit": commit, "dirty": None if status is None else bool(status)}
+    status = git("status", "--porcelain=v1", "-z", "--untracked-files=all")
+    if status is None:
+        return {"commit": commit and commit.strip(), "dirty": None, "dirty_paths": None}
+    paths = [p for p in porcelain_paths(status) if not is_ignored(p, ignore)]
+    return {"commit": commit and commit.strip(), "dirty": bool(paths), "dirty_paths": paths}
 
 
 def settings(clip_model: str, v4_model: str) -> dict:

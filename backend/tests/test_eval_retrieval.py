@@ -10,16 +10,21 @@ Run from the repo root:
 
 import itertools
 import statistics
+import subprocess
 
 import pytest
 
+from backend.app import eval_retrieval
 from backend.app.eval_retrieval import (
     METHODS,
     chance_hit_at_k,
     chance_mrr,
     chance_scores,
     first_hit_rank,
+    git_info,
     hit_at_k,
+    is_ignored,
+    porcelain_paths,
     reciprocal_rank,
     score_ranking,
     summarize,
@@ -220,3 +225,58 @@ def test_markdown_has_every_section():
     assert "| all | 3 | hit@1 | 33% (1/3) | 67% (2/3) | 67% (2/3) |" in md
     assert "| b1 | table | 5 | 5 | 1, 2, 3 | 5, 1, 2 | 5, 1, 2 | 5 / 1 / 1 |" in md
     assert "| b2 | b.pdf |" in md
+
+
+# --------------------------------------------------------------------------
+# git_info: which files make the tree dirty
+# --------------------------------------------------------------------------
+
+# `git status --porcelain=v1 -z --untracked-files=all` output: modified, untracked, staged, a rename (new, then old).
+PORCELAIN = (" M backend/app/answer.py\0?? eval/runs/answers_m.jsonl\0?? eval/results/answers_x.md\0"
+             "M  eval/answer_judgments.json\0R  eval/new.md\0eval/old.md\0?? eval/questions.json\0")
+
+
+def test_porcelain_paths_reads_every_entry_and_skips_rename_sources():
+    assert porcelain_paths(PORCELAIN) == ["backend/app/answer.py", "eval/answer_judgments.json", "eval/new.md",
+                                          "eval/questions.json", "eval/results/answers_x.md", "eval/runs/answers_m.jsonl"]
+    assert porcelain_paths("") == []
+
+
+def test_is_ignored_matches_files_and_folders():
+    rules = ("eval/runs/", "eval/answer_judgments.json")
+    assert is_ignored("eval/runs/answers_m.jsonl", rules)
+    assert is_ignored("eval/answer_judgments.json", rules)
+    assert not is_ignored("eval/runs_old.txt", rules)  # a folder rule needs the "/"
+    assert not is_ignored("eval/answer_judgments.json.bak", rules)
+
+
+@pytest.fixture
+def fake_git(monkeypatch):
+    def run(args, **kwargs):
+        out = "abc1234\n" if args[1] == "rev-parse" else fake_git.status
+        return subprocess.CompletedProcess(args, 0, stdout=out, stderr="")
+
+    fake_git.status = PORCELAIN
+    monkeypatch.setattr(eval_retrieval.subprocess, "run", run)
+    return fake_git
+
+
+def test_git_info_lists_the_paths_that_make_it_dirty(fake_git):
+    info = git_info(("eval/runs/", "eval/results/", "eval/answer_judgments.json"))
+    assert info["commit"] == "abc1234"
+    assert info["dirty"] is True
+    assert info["dirty_paths"] == ["backend/app/answer.py", "eval/new.md", "eval/questions.json"]
+
+
+def test_git_info_is_clean_when_only_ignored_files_changed(fake_git):
+    fake_git.status = "?? eval/runs/answers_m.jsonl\0 M eval/results/answers_x.json\0"
+    assert git_info(("eval/runs/", "eval/results/"))["dirty"] is False
+    assert git_info()["dirty_paths"] == ["eval/results/answers_x.json", "eval/runs/answers_m.jsonl"]
+
+
+def test_git_info_without_git(monkeypatch):
+    def broken(*args, **kwargs):
+        raise OSError("git not found")
+
+    monkeypatch.setattr(eval_retrieval.subprocess, "run", broken)
+    assert git_info() == {"commit": None, "dirty": None, "dirty_paths": None}

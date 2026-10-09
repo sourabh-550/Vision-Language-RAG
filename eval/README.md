@@ -1,6 +1,6 @@
 # Evaluation questions
 
-Hand-written test questions for comparing retrieval (clip-v2, v4 single, v4 + MaxSim) and answers.
+Hand-written test questions for comparing retrieval (clip-v2, v4 single, v4 + MaxSim) and for scoring Groq's answers.
 
 ## Files
 
@@ -9,7 +9,9 @@ Hand-written test questions for comparing retrieval (clip-v2, v4 single, v4 + Ma
 | `questions.template.json` | yes | The format, with 3 example questions on the sample PDF |
 | `questions.json` | yes | The real question set (start by copying the template) |
 | `pdfs/` | **no** | Third-party PDFs (Infosys report, Attention paper). Download them from each `source_url`. |
-| `results/` | yes | Retrieval comparison results, one `.json` + `.md` pair per run (see [Results](#results-results-committed) below). |
+| `results/` | yes | Retrieval and answer results, one `.json` + `.md` pair per run (see [Results](#results-results-committed) below). |
+| `runs/` | yes | Answer checkpoints: every raw Groq answer, so scoring can be rerun for free (see [Answer accuracy](#answer-accuracy-runs-and-results)). |
+| `answer_judgments.json` | yes | The team's hand judgments of borderline answers (created when the first one is needed). |
 
 ## Where the PDFs are found
 
@@ -108,3 +110,69 @@ Metrics (answerable questions only), overall, per PDF and per question type:
 Unanswerable questions have no correct page; the `.md` lists each method's top page and score for them, next to the scores on answerable questions.
 
 A rerun costs 0 tokens (every embedding is cached). `--expect-cached --no-save` checks that and writes nothing.
+
+## Answer accuracy (`runs/` and `results/`)
+
+`python -m backend.app.eval_answers` sends every question through the real pipeline (v4 + MaxSim top 3 pages, then Groq) and scores the answers. It costs Groq tokens: about 6.5K per question, so the 22 questions use about 143K of Groq's 200K rolling daily limit. Check console.groq.com → Usage first.
+
+```powershell
+python -m backend.app.eval_answers --dry-run        # no Groq: what the scorer reads from each expected answer, the pages each question sends, the token estimate
+python -m backend.app.eval_answers                  # ask every question without a saved answer, then score and save
+python -m backend.app.eval_answers --ids infy-08,attn-03   # only these questions
+python -m backend.app.eval_answers --rescore        # score the saved answers again: no API calls, no keys
+```
+
+Other options: `--checkpoint PATH`, `--judgments PATH`, `--results-dir DIR`, `--no-save`.
+
+**Checkpoint** (`runs/answers_<model>.jsonl`, committed): the first line holds the run's settings (model, top 3 of 20, rerank, temperature, prompt and schema hashes). Each later line is one question, written as soon as its answer arrives:
+
+- the search top 3 and the pages sent
+- the checked answer
+- every raw attempt, with its problems, Groq's error body for `json_validate_failed`, and `failed_generation` only if that body really contains it
+- tokens, time, and the git commit
+
+Resume rules:
+
+- **A rerun skips saved questions.** A question is skipped when its id, question text and PDF hash still match, so a run stopped by the daily limit continues where it stopped.
+- **One checkpoint holds one model.** A different model or other settings is refused; pass another `--checkpoint`.
+- **Editing `expected_answer` or `expected_pages` never needs Groq.** Run `--rescore`.
+
+**Scoring rule `answers-v1`.** Parts of `expected_answer` in parentheses are optional (context, or the same value another way). The rest is the core.
+
+| Core | Correct | Borderline (a person decides) | Wrong |
+|---|---|---|---|
+| numbers | every core number is in the answer: exactly, after commas and scale words (`1,450 crore` = `1450`, `INR 7,775 Cr` = `INR 77,750 Mn`), or rounded with ≥ 3 significant digits (`18.37%` → `18.4%`) | rounded more coarsely (`24.9` → `25`); more precise than expected (`18.4%` → `18.37%`); `%` missing; the power of ten missing; more than 3 other numbers | a number missing; a different currency, scale word, unit or time unit |
+| words (no numbers) | all core words present (`Mask` in `The Mask (opt.) step`) | some present | none present |
+| unanswerable | `found: false` | | `found: true` |
+
+- Labels are not numbers: `FY 2021`, `Q3FY26`, `Table 3`, `Figure 1`, `Exhibit 4`, `layer 5`.
+- Integers in the expected answer count every digit (`1,800` has 4 significant digits), unless it says "about".
+- An answerable question answered `found: false` is wrong.
+
+**Judgments** (`answer_judgments.json`):
+
+```json
+{"judgments": {"attn-01": {"answer": "25", "verdict": "correct", "note": "why"}}}
+```
+
+- A judgment applies only while the saved answer text is exactly the same. A new answer makes it stale, and the question goes back to pending.
+- While any question is pending, accuracy is shown as a range (all pending wrong → all correct), and the results say "not final". The results to commit must have 0 pending.
+
+**Citation checks** (after the answer exists; `backend/app/quote_check.py` is the only code that reads the PDF text layer):
+
+1. Is each cited page one of `expected_pages`?
+2. Is each quote on the cited page? Both sides drop spaces, line breaks, commas, `%`, brackets and glyphs like `■` (₹). Every number in the quote must be a whole number on the page, so `450` is not found inside `1450`. The quote is then found when it is either:
+   - **exact**: a part of the page text, or
+   - **fuzzy**: ≥ 12 characters and ≥ 90% similar to some stretch of the page.
+
+   Results: **verified**, **not found**, or **no text layer**. A not-found quote counts as **invented** unless the page's pictures cover ≥ 10% of it, because the quote could be inside a picture. Small pictures are named next to the result: the Attention paper's page 4 diagram covers only 1.7%, the same as a logo.
+
+Each scored run writes `results/answers_<YYYYMMDD-HHMMSSZ>.json` and `.md`. They hold:
+
+- commits and uncommitted files, both at answer time and at scoring time; the evaluation's own files don't count
+- the model and settings, the rule versions, and the hashes of the question, checkpoint and judgment files
+- accuracy overall, per type, per PDF and by the expected page's position among the pages sent
+- a verdict table and a citation table
+- retries and Groq tokens
+
+Results are written only when every selected question has a saved answer.

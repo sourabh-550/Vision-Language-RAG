@@ -170,9 +170,14 @@ Resume rules:
 **Citation checks** (after the answer exists; `backend/app/quote_check.py` is the only code that reads the PDF text layer):
 
 1. Is each cited page one of `expected_pages`?
-2. Is each quote on the cited page? Both sides drop spaces, line breaks, commas, `%`, brackets and glyphs like `■` (₹). Every number in the quote must be a whole number on the page, so `450` is not found inside `1450`. The quote is then found when it is either:
+2. Is each quote on the cited page? (rule `quotes-v2`) Both sides drop spaces, line breaks, commas, `%`, brackets and glyphs like `■` (₹). Every number in the quote must be a whole number on the page, so `450` is not found inside `1450`. The quote is then found when it is either:
    - **exact**: a part of the page text, or
-   - **fuzzy**: ≥ 12 characters and ≥ 90% similar to some stretch of the page.
+   - **fuzzy**: ≥ 12 characters and ≥ 90% similar to some stretch of the page,
+
+   **and**, where it matched, every number and **code word** of the quote is there unchanged and on its own. Code words are words with 2+ capitals (`PAT`, `PBT`, `EBITDA`, `USD`, `CC`) or letters and digits mixed (`Q3FY26`, `FY2020`).
+   - "Unchanged" means the small differences fuzzy matching forgives may not fall inside them. `Adjusted PAT 11,028` against the page's `Adjusted PBT 11,028` is 94% similar, but the changed letter is inside `PAT`, so it is not found.
+   - "On its own" means the page word doesn't go on with more letters or more digits. `Q3FY2` inside `Q3FY26`, `FY202` inside `FY2020` and `PAT` inside `compatible` are not found, while `INR 48,211` matches the page's `INR48,211`. A number must also be the same whole number there: `21%` matches `21.0%`.
+   - Results scored before this rule (no `quote_rule.version` in the results file) used `quotes-v1`, which had no such check.
 
    Results:
    - **verified**: found on the text layer.
@@ -195,6 +200,7 @@ Each scored run writes `results/answers_<YYYYMMDD-HHMMSSZ>.json` and `.md`. They
 - the model and settings, the rule versions, and the hashes of the question, checkpoint and judgment files
 - accuracy overall, per type, per PDF and by the expected page's position among the pages sent
 - a verdict table, a citation table and the unclear-quotes table
+- a warning list of found answers whose text says the document doesn't have the information (for example "The document does not state…"); verdicts don't change
 - retries and Groq tokens
 
 Results are written only when every selected question has a saved answer.

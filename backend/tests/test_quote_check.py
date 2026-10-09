@@ -15,7 +15,9 @@ import pymupdf
 import pytest
 from PIL import Image
 
+from backend.app.doc_store import file_sha256
 from backend.app.quote_check import (
+    QUOTE_RULE,
     check_quote,
     numbers_in,
     page_from_text,
@@ -152,6 +154,86 @@ def test_not_found_on_a_page_without_pictures_is_invented():
 
 def test_pictures_do_not_change_a_verified_quote():
     assert check(SAMPLE_P2, "1450", picture_count=1, picture_cover=0.01).status == "verified"
+
+
+# --------------------------------------------------------------------------
+# quotes-v2: numbers and code words must match locally, unchanged and unglued
+# --------------------------------------------------------------------------
+
+# Infosys Q1FY27 page 2, the rows around the infy-04 quote, as PyMuPDF gives them.
+INFOSYS_P2_ROWS = (
+    "PBT \n11,028 \n10,797 \n9,740\n2.1%\n13.2%\nImpact of Labour code \n- \n-\nAdjusted PBT  \n11,028 \n"
+    "10,797 \n9,740\n2.1%\n13.2%\nTax Expense \n3,253 \n2,288\n2,816\n42.2%\n15.5%\nEffective tax rate % \n"
+    "29.5%\n21.2%\n28.9%\n831bps\n59bps\nMI & Associates \n8 \nReported PAT \n7,775 \n8,509 \n6,924\n-8.6%\n"
+    "12.3%\nTax benefit on Labour Code \n-3\n- \n-\nAdj PAT \n7,775 \n"
+)
+INFOSYS_PDF = Path(__file__).resolve().parents[2] / "eval" / "pdfs" / "infosys_q1fy27.pdf"
+INFOSYS_SHA256 = "e828e4856fbfc9500970d53cc942e48b4a2de46623dc688310d0244c9f64dff7"
+
+
+def test_rule_version():
+    assert QUOTE_RULE == "quotes-v2"
+
+
+def test_adjusted_pat_is_not_found_where_the_page_says_adjusted_pbt():
+    # 94% similar: only one letter differs, but it is inside the code word PAT.
+    result = check(INFOSYS_P2_ROWS, "Adjusted PAT 11,028")
+    assert result.status == "not_found" and result.invented
+    assert result.changed_tokens == ("PAT",)
+    assert result.similarity > 0.9
+    # The page does contain "PAT" and "11,028", just not together; the true rows still verify.
+    assert check(INFOSYS_P2_ROWS, "Adjusted PBT 11,028").status == "verified"
+    assert check(INFOSYS_P2_ROWS, "Adj PAT 7,775").status == "verified"
+
+
+@pytest.mark.skipif(not INFOSYS_PDF.exists(), reason="eval/pdfs/infosys_q1fy27.pdf is not downloaded (gitignored)")
+def test_adjusted_pat_on_the_real_infosys_page_2():
+    assert file_sha256(INFOSYS_PDF) == INFOSYS_SHA256
+    page = read_page(INFOSYS_PDF, 2)
+    assert page.picture_count == 0
+    result = check_quote(page, "Adjusted PAT 11,028")
+    assert result.status == "not_found" and result.invented and result.changed_tokens == ("PAT",)
+
+
+def test_fuzzy_still_forgives_differences_outside_numbers_and_code_words():
+    result = check(SAMPLE_P2, "from ₹1,200 crore")  # the text layer has "from I1,200": the extra letter sits beside the number
+    assert (result.status, result.match) == ("verified", "fuzzy")
+
+
+def test_a_different_period_is_not_found():
+    page = "Revenue rose 3.3% in Q3FY26 on strong deals"
+    assert check(page, "Revenue rose 3.3% in Q3FY25 on strong deals").status == "not_found"
+    # Even when every number of the quote is somewhere on the page (v1 would have verified it):
+    page_with_25 = page + ". Margin 25%."
+    result = check(page_with_25, "Revenue rose 3.3% in Q3FY25 on strong deals")
+    assert result.status == "not_found" and result.missing_numbers == () and result.changed_tokens == ("Q3FY25",)
+
+
+@pytest.mark.parametrize("page, quote", [
+    ("Margin in Q3FY26 was 18.37%", "Q3FY2"),  # digit edge goes on into more digits
+    ("Revenue in FY2020 was 1,200", "FY202"),
+    ("the compatible model", "PAT"),  # letter edge goes on into more letters
+    ("PATENT office", "PAT"),
+])
+def test_glued_code_words_are_not_found(page, quote):
+    result = check(page, quote)
+    assert result.status == "not_found" and quote in result.changed_tokens
+
+
+@pytest.mark.parametrize("page, quote", [
+    ("Q1FY27 revenue at INR48,211 Cr, up", "revenue at INR 48,211 Cr"),  # letter-digit edge is fine
+    ("Revenue in FY 2020 was 1,200", "Revenue in FY2020 was 1,200"),  # a code word may span page tokens
+    ("margin 21.0%", "margin 21%"),  # the same number written differently
+])
+def test_unglued_matches_are_verified(page, quote):
+    assert check(page, quote).status == "verified"
+
+
+def test_number_glued_to_a_longer_number_in_fuzzy_mode_is_not_found():
+    page = "Total revenue for the quarter was 111,028 crore. Last year: 11,028."
+    result = check(page, "Total revenue for the quarter was 11,028 crore")
+    assert result.status == "not_found" and result.missing_numbers == ()  # 11,028 is on the page, elsewhere
+    assert "11,028" in result.changed_tokens
 
 
 # --------------------------------------------------------------------------

@@ -23,6 +23,7 @@ from backend.app.eval_answers import (
     GROQ_REQUEST,
     PENDING,
     WRONG,
+    INVENTED,
     CheckpointError,
     JudgmentsError,
     accuracy,
@@ -38,6 +39,7 @@ from backend.app.eval_answers import (
     read_checkpoint,
     run_answers,
     run_config,
+    says_not_in_document,
     score_run,
     select_questions,
     to_markdown,
@@ -547,3 +549,41 @@ def test_quote_judgment_only_applies_to_unclear_quotes(world):
     c = result["questions"][0]["citations"][0]
     assert c["quote_status"] == "verified" and c["quote_judgment_unused"] is True
     assert result["judgments"]["quotes_unused"] == [{"id": "q1", "page": 2, "quote": "1450"}]
+
+
+# --------------------------------------------------------------------------
+# quotes-v2 in the results, and the "says not found" warning
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("answer, phrase", [
+    ("The document does not state the GPU memory required for training.", "does not state"),
+    ("The value does not appear in the document.", "does not appear"),
+    ("This isn't mentioned in the report.", "isn't mentioned"),
+    ("Japan is not available in the geography split.", "is not available"),
+    ("Not stated in the pages.", "Not stated in"),
+    ("There is no information on Japan.", "no information on"),
+    ("It cannot be determined from these pages.", "cannot be determined"),
+    ("The figure was not found in the document.", "not found in the document"),
+    ("The pages don\u2019t mention it.", "don't mention"),
+    ("1,450 crore", None),
+    ("USD 5,082 Mn", None),
+])
+def test_says_not_in_document(answer, phrase):
+    assert says_not_in_document(answer) == phrase
+
+
+def test_results_record_the_quote_rule_and_flag_found_answers_that_say_not_found(world):
+    missing = reply(True, "The document does not state the market share in Europe.", ((1, "Company overview"),))
+    run(world, FakeProvider([reply(True, "1,450 crore", ((2, "Total Revenue 1450 FY22"),)), missing]), ids="q1,q2")
+    result = score(world, "q1,q2")
+    assert result["scoring"]["quote_rule"]["version"] == "quotes-v2"
+    rows = {r["id"]: r for r in result["questions"]}
+    assert rows["q2"]["answer_says_not_found"] == "does not state" and rows["q2"]["verdict"] == WRONG
+    assert rows["q1"]["answer_says_not_found"] is None
+    assert result["summary"]["found_but_says_not_found"] == ["q2"]
+    # "Total Revenue 1450 FY22": FY22 is a code word; the page has "1450 FY21 1800 FY22", so it is not found.
+    c = rows["q1"]["citations"][0]
+    assert c["quote_status"] == INVENTED and c["changed_tokens"]
+    md = to_markdown(result)
+    assert "## Found answers that say the information is missing" in md
+    assert "`quotes-v2`" in md

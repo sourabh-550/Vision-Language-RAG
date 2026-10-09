@@ -80,7 +80,7 @@ from .doc_store import RENDER_DPI, file_sha256, index_pdf, load_store
 from .embed_v4 import stats as jina_stats
 from .eval_retrieval import git_info
 from .eval_set import DEFAULT_QUESTIONS, EVAL_DIR, PDF_DIRS, QUESTION_TYPES, EvalQuestion, EvalSet, EvalSetError, load_eval_set
-from .quote_check import FUZZY_MIN_LEN, FUZZY_MIN_RATIO, check_quote, read_page
+from .quote_check import FUZZY_MIN_LEN, FUZZY_MIN_RATIO, QUOTE_RULE, check_quote, read_page
 from .ratelimit import ApiError, RetriesExhaustedError
 from .search import DEFAULT_CANDIDATES, SearchResult, check_model, search
 
@@ -427,6 +427,35 @@ def judge_answer(expected: str, answer_text: str) -> AutoVerdict:
     if verdict == CORRECT and len(others) > MAX_EXTRA_NUMBERS:
         return AutoVerdict(BORDERLINE, f"{reason}; answer lists {len(others)} other numbers")
     return AutoVerdict(verdict, reason)
+
+
+# A found answer whose own text says the document lacks the information (report-only warning;
+# the real fix is milestone 4's not-found guard). Matched case-insensitively.
+_NEG_VERBS = "state|mention|specify|provide|contain|include|say|give|report|show|list|indicate|disclose|appear"
+_NEG_PARTICIPLES = "stated|mentioned|specified|provided|given|reported|shown|listed|included|disclosed|available"
+NOT_IN_DOCUMENT_PATTERNS = (
+    rf"\b(?:(?:does|do|did) not|doesn't|don't|didn't) (?:{_NEG_VERBS})\b",
+    rf"\b(?:(?:is|are|was|were) not|isn't|aren't) (?:{_NEG_PARTICIPLES})\b",
+    r"\bnot (?:stated|mentioned|specified|provided|given|reported|available|disclosed) in\b",
+    r"\bno (?:information|data|mention|details|figures?) (?:on|about|for|of)\b",
+    r"\b(?:cannot|can't|unable to|not possible to) (?:be )?determined?\b",
+    r"\bnot (?:found|present) in the (?:document|pages|report|text)\b",
+)
+_NOT_IN_DOCUMENT = [re.compile(p, re.IGNORECASE) for p in NOT_IN_DOCUMENT_PATTERNS]
+
+
+def says_not_in_document(answer_text: str) -> str | None:
+    """Return the phrase if *answer_text* says the document doesn't have the information, else None.
+
+    "The document does not state the GPU memory..." -> "does not state".
+    Curly apostrophes count as straight ones.
+    """
+    text = answer_text.replace("\u2019", "'")
+    for pattern in _NOT_IN_DOCUMENT:
+        match = pattern.search(text)
+        if match:
+            return match.group()
+    return None
 
 
 def auto_verdict(expected: str, status: str, found: bool | None, answer_text: str) -> AutoVerdict:
@@ -871,7 +900,8 @@ def score_record(q: EvalQuestion, pdf_path: Path, record: dict, judgments: Judgm
             "page": c["page"], "quote": c["quote"],
             "page_expected": c["page"] in q.expected_pages,
             "quote_auto": check.status, "match": check.match, "similarity": check.similarity,
-            "missing_numbers": list(check.missing_numbers), "page_has_pictures": check.page_has_pictures,
+            "missing_numbers": list(check.missing_numbers), "changed_tokens": list(check.changed_tokens),
+            "page_has_pictures": check.page_has_pictures,
             "page_picture_count": check.page_picture_count, "page_picture_cover": check.page_picture_cover,
             "quote_judgment": quote_judgment["verdict"] if quote_judgment else None,
             "quote_judgment_unused": quote_judgment is not None and check.status != "unclear",
@@ -889,6 +919,7 @@ def score_record(q: EvalQuestion, pdf_path: Path, record: dict, judgments: Judgm
         "pages_sent": record["pages_sent"],
         "expected_position": expected_position(record["pages_sent"], q.expected_pages) if q.expected_pages else None,
         "status": record["status"], "found": found, "answer": answer_text,
+        "answer_says_not_found": says_not_in_document(answer_text) if found else None,
         "auto": {"verdict": auto.verdict, "reason": auto.reason},
         "judgment": judgment, "judgment_stale": stale,
         "verdict": verdict, "verdict_source": source,
@@ -949,6 +980,7 @@ def summarize_scores(rows: list[dict], pdf_order: list[str]) -> dict:
         "by_pdf": _groups(rows, "pdf", pdf_order),
         "by_expected_position": positions,
         "supported_correct": sum(r["supported_correct"] for r in answerable),
+        "found_but_says_not_found": [r["id"] for r in rows if r["answer_says_not_found"]],
         "citations": {
             "total": len(citations),
             "answerable_total": len(answerable_citations),
@@ -1058,8 +1090,10 @@ def score_run(eval_set: EvalSet, selected: list[EvalQuestion], checkpoint: Path,
 
 def quote_rule() -> dict:
     """The quote-check settings, as recorded in the results file."""
-    return {"fuzzy_min_len": FUZZY_MIN_LEN, "fuzzy_min_ratio": FUZZY_MIN_RATIO,
+    return {"version": QUOTE_RULE, "fuzzy_min_len": FUZZY_MIN_LEN, "fuzzy_min_ratio": FUZZY_MIN_RATIO,
             "numbers": "every quote number must be on the page as a whole number (exact and fuzzy)",
+            "protected_tokens": "numbers and code words (2+ capitals, or letters and digits mixed) must sit inside "
+                                "one equal block of the alignment, unglued, where the quote matched (exact and fuzzy)",
             "pictures": "a not-found quote on a page with any embedded picture is unclear until judged by eye"}
 
 
@@ -1109,6 +1143,9 @@ def _quote_label(c: dict) -> str:
     if status == "unclear":
         return f"unclear (page has pictures: {_pictures_text(c)})"
     missing = f", missing numbers {', '.join(c['missing_numbers'])}" if c["missing_numbers"] else ""
+    changed = [t for t in c.get("changed_tokens", []) if t not in c["missing_numbers"]]
+    if changed:
+        missing += f", {', '.join(changed)} differs where the quote matched"
     return ("**invented (judged)**" if c["quote_source"] == "judged" else "**invented**") + missing
 
 
@@ -1146,7 +1183,9 @@ def to_markdown(result: dict) -> str:
         f"`{result['checkpoint']['path']}`; judgments `{j['path']}` "
         f"({j['count']} answer(s), {len(j['applied'])} applied; {j['quote_count']} quote(s), "
         f"{len(j['quotes_applied'])} applied).",
-        f"- Scoring rule `{result['scoring']['answer_rule']}`. Quotes: numbers must be whole numbers on the page; "
+        f"- Scoring rules `{result['scoring']['answer_rule']}` and `{result['scoring']['quote_rule'].get('version', 'quotes-v1')}`. "
+        "Quotes: numbers must be whole numbers on the page, and numbers and code words must match unchanged and "
+        "unglued where the quote matched; "
         f"fuzzy needs ≥ {result['scoring']['quote_rule']['fuzzy_min_len']} characters and similarity ≥ "
         f"{result['scoring']['quote_rule']['fuzzy_min_ratio']}; a quote not found on a page with any embedded "
         "picture is unclear until judged by eye.",
@@ -1197,6 +1236,15 @@ def to_markdown(result: dict) -> str:
         for r, c in unclear_rows:
             out.append(f"| {r['id']} | {c['page']} | {_short(c['quote'], 60)} | {c['page_picture_count']} | "
                        f"{100 * c['page_picture_cover']:.1f}% | {c['quote_judgment'] or '**not judged**'} |")
+
+    flagged = [r for r in result["questions"] if r["answer_says_not_found"]]
+    if flagged:
+        out += ["", "## Found answers that say the information is missing", "",
+                "Warning only, verdicts unchanged: `found` is true, but the answer text says the document "
+                "doesn't have the information (milestone 4's not-found guard should catch these).", "",
+                "| id | verdict | phrase | answer |", "|---|---|---|---|"]
+        for r in flagged:
+            out.append(f"| {r['id']} | {r['verdict']} | {r['answer_says_not_found']} | {_short(r['answer'], 80)} |")
 
     out += ["", "## Pages sent", "", "| id | pages sent | expected | position |", "|---|---|---|---|"]
     for r in result["questions"]:

@@ -11,7 +11,7 @@ Hand-written test questions for comparing retrieval (clip-v2, v4 single, v4 + Ma
 | `pdfs/` | **no** | Third-party PDFs (Infosys report, Attention paper). Download them from each `source_url`. |
 | `results/` | yes | Retrieval and answer results, one `.json` + `.md` pair per run (see [Results](#results-results-committed) below). |
 | `runs/` | yes | Answer checkpoints: every raw Groq answer, so scoring can be rerun for free (see [Answer accuracy](#answer-accuracy-runs-and-results)). |
-| `answer_judgments.json` | yes | The team's hand judgments of borderline answers (created when the first one is needed). |
+| `answer_judgments.json` | yes | The team's hand judgments of borderline answers and of unclear quotes (created when the first one is needed). |
 
 ## Where the PDFs are found
 
@@ -149,14 +149,23 @@ Resume rules:
 - Integers in the expected answer count every digit (`1,800` has 4 significant digits), unless it says "about".
 - An answerable question answered `found: false` is wrong.
 
-**Judgments** (`answer_judgments.json`):
+**Judgments** (`answer_judgments.json`, both parts optional):
 
 ```json
-{"judgments": {"attn-01": {"answer": "25", "verdict": "correct", "note": "why"}}}
+{
+  "answers": {"attn-01": {"answer": "25", "verdict": "correct", "note": "why"}},
+  "quotes": [{"id": "attn-03", "page": 4, "quote": "Mask (opt.)", "verdict": "seen", "note": "label in Figure 2"}]
+}
 ```
 
-- A judgment applies only while the saved answer text is exactly the same. A new answer makes it stale, and the question goes back to pending.
-- While any question is pending, accuracy is shown as a range (all pending wrong → all correct), and the results say "not final". The results to commit must have 0 pending.
+- **Answers:** `verdict` is `correct` or `wrong`. A judgment applies only while the saved answer text is exactly the same. A new answer makes it stale, and the question goes back to pending.
+- **Quotes:** for unclear quotes (see below). They are keyed by question id, page and the exact quote text. `verdict` is:
+  - `seen`: visible in a picture on that page;
+  - `invented`: not on the page.
+
+  The same rule applies: a judgment counts only while that exact quote is still cited on that page. Otherwise it is listed as stale and the quote stays unclear. A quote judgment for a quote that isn't unclear is listed as unused.
+- While any answer is pending, accuracy is shown as a range (all pending wrong → all correct).
+- While any answer is pending or any unclear quote is unjudged, the results say "not final". **The results to commit must be final.**
 
 **Citation checks** (after the answer exists; `backend/app/quote_check.py` is the only code that reads the PDF text layer):
 
@@ -165,14 +174,27 @@ Resume rules:
    - **exact**: a part of the page text, or
    - **fuzzy**: ≥ 12 characters and ≥ 90% similar to some stretch of the page.
 
-   Results: **verified**, **not found**, or **no text layer**. A not-found quote counts as **invented** unless the page's pictures cover ≥ 10% of it, because the quote could be inside a picture. Small pictures are named next to the result: the Attention paper's page 4 diagram covers only 1.7%, the same as a logo.
+   Results:
+   - **verified**: found on the text layer.
+   - **invented**: not found, and the page has no embedded pictures.
+   - **unclear (page has pictures)**: not found, but the page has at least one embedded picture of any size, so the quote may be inside it. It counts as neither verified nor invented until a person looks at the page and judges it `seen` or `invented`.
+   - **no text layer**: the page has no text layer (a scan).
+
+   Any picture counts, whatever its size: the Attention paper's page 4 diagram covers 1.7% of the page, the same as the Infosys logo, so no area threshold works. The report lists each unclear quote with its question id, page, quote, picture count and coverage.
+
+   Summary counts:
+   - **verified by text layer**;
+   - **seen by eye**;
+   - **invented**, split into automatic and judged;
+   - unclear quotes not judged yet;
+   - no text layer.
 
 Each scored run writes `results/answers_<YYYYMMDD-HHMMSSZ>.json` and `.md`. They hold:
 
 - commits and uncommitted files, both at answer time and at scoring time; the evaluation's own files don't count
 - the model and settings, the rule versions, and the hashes of the question, checkpoint and judgment files
 - accuracy overall, per type, per PDF and by the expected page's position among the pages sent
-- a verdict table and a citation table
+- a verdict table, a citation table and the unclear-quotes table
 - retries and Groq tokens
 
 Results are written only when every selected question has a saved answer.

@@ -28,7 +28,10 @@ Borderline answers wait for a human judgment in eval/answer_judgments.json.
 
 Citations are checked after the answer exists: (a) is the cited page an
 expected page, (b) is the quote on the cited page's text layer
-(quote_check.py, the only module that reads it).
+(quote_check.py, the only module that reads it). A quote not found on a page
+with embedded pictures is "unclear" until a person judges it "seen" (visible in
+a picture) or "invented", in the same judgments file. The results are final
+only with no pending answer and no unjudged unclear quote.
 
 Run from the repo root:
     python -m backend.app.eval_answers --dry-run          # no Groq: parsed answers, pages, token estimate
@@ -77,7 +80,7 @@ from .doc_store import RENDER_DPI, file_sha256, index_pdf, load_store
 from .embed_v4 import stats as jina_stats
 from .eval_retrieval import git_info
 from .eval_set import DEFAULT_QUESTIONS, EVAL_DIR, PDF_DIRS, QUESTION_TYPES, EvalQuestion, EvalSet, EvalSetError, load_eval_set
-from .quote_check import FUZZY_MIN_LEN, FUZZY_MIN_RATIO, PICTURE_MIN_COVER, check_quote, read_page
+from .quote_check import FUZZY_MIN_LEN, FUZZY_MIN_RATIO, check_quote, read_page
 from .ratelimit import ApiError, RetriesExhaustedError
 from .search import DEFAULT_CANDIDATES, SearchResult, check_model, search
 
@@ -447,29 +450,65 @@ class JudgmentsError(ValueError):
     """The judgments file has problems."""
 
 
-def load_judgments(path: Path) -> dict[str, dict]:
-    """Read eval/answer_judgments.json: ``{"judgments": {id: {answer, verdict, note}}}``. Missing file: {}.
+SEEN, INVENTED = "seen", "invented"
+QUOTE_VERDICTS = (SEEN, INVENTED)
+
+
+@dataclass
+class Judgments:
+    """The team's hand judgments: of borderline answers, and of unclear quotes."""
+
+    answers: dict[str, dict] = field(default_factory=dict)  # question id -> {answer, verdict, note}
+    quotes: dict[tuple[str, int, str], dict] = field(default_factory=dict)  # (id, page, quote) -> {verdict, note}
+
+
+def load_judgments(path: Path) -> Judgments:
+    """Read eval/answer_judgments.json. A missing file means no judgments.
+
+    Format::
+
+        {"answers": {"<id>": {"answer": "<exact answer text>", "verdict": "correct" | "wrong", "note": "..."}},
+         "quotes":  [{"id": "<id>", "page": 4, "quote": "<exact quote text>", "verdict": "seen" | "invented", "note": "..."}]}
+
+    Both parts are optional. "seen" means the quote is visible in a picture on
+    that page; "invented" means it is not on the page at all.
 
     Raises:
-        JudgmentsError: Invalid JSON or a judgment without a text ``answer`` and a
-            ``verdict`` of "correct" or "wrong".
+        JudgmentsError: Invalid JSON, an unknown top-level key, a judgment with a
+            missing or wrong field, or the same (id, page, quote) judged twice.
     """
     if not path.exists():
-        return {}
+        return Judgments()
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as e:
         raise JudgmentsError(f"{path.name}: invalid JSON ({e})") from e
-    judgments = data.get("judgments") if isinstance(data, dict) else None
-    if not isinstance(judgments, dict):
-        raise JudgmentsError(f'{path.name}: expected {{"judgments": {{"<question id>": {{...}}}}}}')
+    if not isinstance(data, dict) or set(data) - {"answers", "quotes"}:
+        raise JudgmentsError(f'{path.name}: expected an object with "answers" and/or "quotes" (see eval/README.md)')
+    answers, quotes_in = data.get("answers", {}), data.get("quotes", [])
+    if not isinstance(answers, dict) or not isinstance(quotes_in, list):
+        raise JudgmentsError(f'{path.name}: "answers" must be an object keyed by question id, "quotes" a list')
+
     problems = []
-    for qid, j in judgments.items():
+    for qid, j in answers.items():
         if not (isinstance(j, dict) and isinstance(j.get("answer"), str) and j.get("verdict") in (CORRECT, WRONG)):
-            problems.append(f'{qid}: needs "answer" (the exact answer text judged) and "verdict" ("correct" or "wrong")')
+            problems.append(f'answers.{qid}: needs "answer" (the exact answer text judged) and "verdict" ("correct" or "wrong")')
+    quotes: dict[tuple[str, int, str], dict] = {}
+    for i, j in enumerate(quotes_in, start=1):
+        ok = (isinstance(j, dict) and isinstance(j.get("id"), str) and isinstance(j.get("quote"), str)
+              and isinstance(j.get("page"), int) and not isinstance(j.get("page"), bool)
+              and j.get("verdict") in QUOTE_VERDICTS)
+        if not ok:
+            problems.append(f'quotes[{i}]: needs "id", "page" (whole number), "quote" (the exact quote text) '
+                            f'and "verdict" ("seen" or "invented")')
+            continue
+        key = (j["id"], j["page"], j["quote"])
+        if key in quotes:
+            problems.append(f"quotes[{i}]: {j['id']} page {j['page']} {j['quote']!r} is judged twice")
+        quotes[key] = j
     if problems:
         raise JudgmentsError(f"{path.name}: " + "; ".join(problems))
-    return judgments
+    return Judgments(answers, quotes)
 
 
 # --------------------------------------------------------------------------
@@ -791,14 +830,32 @@ def _retry_reason(problem: str) -> str:
     return problem
 
 
-def score_record(q: EvalQuestion, pdf_path: Path, record: dict, judgments: dict[str, dict],
+def quote_outcome(auto_status: str, judgment: dict | None) -> tuple[str, str]:
+    """The final status of one quote and where it came from.
+
+    Returns:
+        tuple: (status, source). Status is "verified", "seen", "invented",
+            "unclear" (on a page with pictures, not judged yet) or
+            "no_text_layer"; source is "text layer", "judged" or "auto".
+            A judgment only counts for an unclear quote.
+    """
+    if auto_status == "verified":
+        return "verified", "text layer"
+    if auto_status == "not_found":
+        return INVENTED, "auto"
+    if auto_status == "unclear":
+        return (judgment["verdict"], "judged") if judgment else ("unclear", "auto")
+    return auto_status, "auto"
+
+
+def score_record(q: EvalQuestion, pdf_path: Path, record: dict, judgments: Judgments,
                  page_reader: Callable[[Path, int], object] = read_page) -> dict:
     """Score one saved answer: verdict (with any human judgment), citation pages and quotes."""
     a = record.get("answer") or {}
     found, answer_text = a.get("found"), a.get("answer") or ""
     auto = auto_verdict(q.expected_answer, record["status"], found, answer_text)
 
-    judgment = judgments.get(q.id)
+    judgment = judgments.answers.get(q.id)
     stale = judgment is not None and judgment["answer"].strip() != answer_text.strip()
     if judgment is not None and not stale:
         verdict, source = judgment["verdict"], "judged"
@@ -808,13 +865,18 @@ def score_record(q: EvalQuestion, pdf_path: Path, record: dict, judgments: dict[
     citations = []
     for c in a.get("citations", []):
         check = check_quote(page_reader(pdf_path, c["page"]), c["quote"])
+        quote_judgment = judgments.quotes.get((q.id, c["page"], c["quote"]))
+        quote_final, quote_source = quote_outcome(check.status, quote_judgment)
         citations.append({
             "page": c["page"], "quote": c["quote"],
             "page_expected": c["page"] in q.expected_pages,
-            "quote_status": check.status, "match": check.match, "similarity": check.similarity,
+            "quote_auto": check.status, "match": check.match, "similarity": check.similarity,
             "missing_numbers": list(check.missing_numbers), "page_has_pictures": check.page_has_pictures,
             "page_picture_count": check.page_picture_count, "page_picture_cover": check.page_picture_cover,
-            "invented": check.invented,
+            "quote_judgment": quote_judgment["verdict"] if quote_judgment else None,
+            "quote_judgment_unused": quote_judgment is not None and check.status != "unclear",
+            "quote_status": quote_final, "quote_source": quote_source,
+            "invented": quote_final == INVENTED,
         })
 
     log_ = record.get("attempt_log", [])
@@ -833,7 +895,7 @@ def score_record(q: EvalQuestion, pdf_path: Path, record: dict, judgments: dict[
         "judgment_overrides_auto": source == "judged" and auto.verdict != BORDERLINE and auto.verdict != verdict,
         "citations": citations,
         "supported_correct": verdict == CORRECT and bool(q.expected_pages)
-        and any(c["page_expected"] and c["quote_status"] == "verified" for c in citations),
+        and any(c["page_expected"] and c["quote_status"] in ("verified", SEEN) for c in citations),
         "attempts": record["attempts"],
         "retry_reasons": retry_reasons,
         "found_false_with_citations_attempts": sum(1 for att in log_ if att["found_false_with_citations"]),
@@ -867,6 +929,11 @@ def summarize_scores(rows: list[dict], pdf_order: list[str]) -> dict:
     citations = [c for r in rows for c in r["citations"]]
     answerable_citations = [c for r in answerable for c in r["citations"]]
     checkable = [c for c in citations if c["quote_status"] != "no_text_layer"]
+    decided = [c for c in checkable if c["quote_status"] != "unclear"]
+
+    def count(status: str, source: str | None = None) -> int:
+        return sum(c["quote_status"] == status and (source is None or c["quote_source"] == source) for c in citations)
+
     positions = {}
     for label, pos in (("1st", 1), ("2nd", 2), ("3rd", 3), ("not sent", None)):
         group = [r for r in answerable if r["expected_position"] == pos]
@@ -888,15 +955,21 @@ def summarize_scores(rows: list[dict], pdf_order: list[str]) -> dict:
             "on_expected_page": sum(c["page_expected"] for c in answerable_citations),
             "cited_page_accuracy": (sum(c["page_expected"] for c in answerable_citations) / len(answerable_citations)
                                     if answerable_citations else None),
-            "verified": sum(c["quote_status"] == "verified" for c in citations),
+            "verified_text_layer": count("verified"),
             "verified_exact": sum(c["match"] == "exact" for c in citations),
             "verified_fuzzy": sum(c["match"] == "fuzzy" for c in citations),
-            "not_found": sum(c["quote_status"] == "not_found" for c in citations),
-            "not_found_page_has_pictures": sum(c["quote_status"] == "not_found" and c["page_has_pictures"] for c in citations),
-            "invented": sum(c["invented"] for c in citations),
-            "no_text_layer": sum(c["quote_status"] == "no_text_layer" for c in citations),
-            "quote_verified_rate": (sum(c["quote_status"] == "verified" for c in checkable) / len(checkable)
-                                    if checkable else None),
+            "seen_by_eye": count(SEEN),
+            "invented": count(INVENTED),
+            "invented_auto": count(INVENTED, "auto"),
+            "invented_judged": count(INVENTED, "judged"),
+            "unclear_unjudged": count("unclear"),
+            "unclear_total": sum(c["quote_auto"] == "unclear" for c in citations),
+            "no_text_layer": count("no_text_layer"),
+            # verified by the text layer, out of every quote on a page with a text layer
+            "quote_verified_rate": count("verified") / len(checkable) if checkable else None,
+            # verified or seen, out of the quotes already decided (unjudged unclear ones left out)
+            "quote_supported_rate": (sum(c["quote_status"] in ("verified", SEEN) for c in decided) / len(decided)
+                                     if decided else None),
         },
         "retries": {
             "questions_retried": sum(r["attempts"] > 1 for r in rows),
@@ -918,8 +991,9 @@ def score_run(eval_set: EvalSet, selected: list[EvalQuestion], checkpoint: Path,
     """Score the saved answers of the selected questions; no API calls.
 
     Returns:
-        dict: the full result (``final`` is True only when every selected
-            question has a current saved answer and none is pending).
+        dict: the full result. ``final`` is True only when every selected
+            question has a current saved answer, no answer is pending and no
+            unclear quote is unjudged.
 
     Raises:
         CheckpointError: If the checkpoint doesn't exist.
@@ -938,15 +1012,23 @@ def score_run(eval_set: EvalSet, selected: list[EvalQuestion], checkpoint: Path,
             continue
         rows.append(score_record(q, pdf.path, record, judgments, page_reader))
     pending = [r["id"] for r in rows if r["verdict"] == PENDING]
+    unclear = [{"id": r["id"], "page": c["page"], "quote": c["quote"]}
+               for r in rows for c in r["citations"] if c["quote_status"] == "unclear"]
     all_ids = {q.id for q in eval_set.questions}
+    scored_ids = {r["id"] for r in rows}
+    cited = {(r["id"], c["page"], c["quote"]) for r in rows for c in r["citations"]}
+    # A quote judgment is stale when its question was scored but no citation has that exact page and quote.
+    stale_quotes = [{"id": i, "page": p, "quote": t} for (i, p, t) in judgments.quotes
+                    if i in scored_ids and (i, p, t) not in cited]
     answer_git = [{"commit": c, "dirty_paths": list(p)} for c, p in
                   dict.fromkeys((r["git"]["commit"], tuple(r["git"]["dirty_paths"] or ())) for r in rows if r["git"])]
     return {
         "kind": "answers",
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "final": not missing and not pending,
+        "final": not missing and not pending and not unclear,
         "missing": missing,
         "pending": pending,
+        "unclear_quotes": unclear,
         "git": git_info(EVAL_WRITES),
         "git_ignored_paths": list(EVAL_WRITES),
         "answer_git": answer_git,
@@ -956,11 +1038,17 @@ def score_run(eval_set: EvalSet, selected: list[EvalQuestion], checkpoint: Path,
                        "created_utc": header.get("created_utc"), "config": header.get("config")},
         "judgments": {"path": _rel(judgments_path),
                       "sha256": file_sha256(judgments_path) if judgments_path.exists() else None,
-                      "count": len(judgments),
+                      "count": len(judgments.answers),
                       "applied": [r["id"] for r in rows if r["verdict_source"] == "judged"],
                       "stale": [r["id"] for r in rows if r["judgment_stale"]],
                       "overrides": [r["id"] for r in rows if r["judgment_overrides_auto"]],
-                      "unknown_ids": sorted(set(judgments) - all_ids)},
+                      "quote_count": len(judgments.quotes),
+                      "quotes_applied": [{"id": r["id"], "page": c["page"], "quote": c["quote"]}
+                                         for r in rows for c in r["citations"] if c["quote_source"] == "judged"],
+                      "quotes_stale": stale_quotes,
+                      "quotes_unused": [{"id": r["id"], "page": c["page"], "quote": c["quote"]}
+                                        for r in rows for c in r["citations"] if c["quote_judgment_unused"]],
+                      "unknown_ids": sorted((set(judgments.answers) | {k[0] for k in judgments.quotes}) - all_ids)},
         "scoring": {"answer_rule": ANSWER_RULE, "quote_rule": quote_rule()},
         "counts": {"selected": len(selected), "scored": len(rows), "all_questions": len(eval_set.questions)},
         "summary": summarize_scores(rows, list(eval_set.pdfs)),
@@ -970,8 +1058,9 @@ def score_run(eval_set: EvalSet, selected: list[EvalQuestion], checkpoint: Path,
 
 def quote_rule() -> dict:
     """The quote-check settings, as recorded in the results file."""
-    return {"fuzzy_min_len": FUZZY_MIN_LEN, "fuzzy_min_ratio": FUZZY_MIN_RATIO, "picture_min_cover": PICTURE_MIN_COVER,
-            "numbers": "every quote number must be on the page as a whole number (exact and fuzzy)"}
+    return {"fuzzy_min_len": FUZZY_MIN_LEN, "fuzzy_min_ratio": FUZZY_MIN_RATIO,
+            "numbers": "every quote number must be on the page as a whole number (exact and fuzzy)",
+            "pictures": "a not-found quote on a page with any embedded picture is unclear until judged by eye"}
 
 
 def _rel(path: Path) -> str:
@@ -1005,17 +1094,22 @@ def _short(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[:limit - 1] + "…"
 
 
+def _pictures_text(c: dict) -> str:
+    return f"{c['page_picture_count']} picture(s), {100 * c['page_picture_cover']:.1f}% of the page"
+
+
 def _quote_label(c: dict) -> str:
-    if c["quote_status"] == "verified":
+    status = c["quote_status"]
+    if status == "verified":
         return "verified (exact)" if c["match"] == "exact" else f"verified (fuzzy {c['similarity']:.2f})"
-    if c["quote_status"] == "no_text_layer":
+    if status == "no_text_layer":
         return "no text layer"
-    extra = f", missing numbers {', '.join(c['missing_numbers'])}" if c["missing_numbers"] else ""
-    if c["page_has_pictures"]:
-        return f"not found, page has pictures ({100 * c['page_picture_cover']:.0f}% of the page){extra}"
-    small = (f"; the page has {c['page_picture_count']} small picture(s), {100 * c['page_picture_cover']:.1f}%"
-             if c["page_picture_count"] else "")
-    return f"**not found (invented)**{extra}{small}"
+    if status == SEEN:
+        return "seen by eye (judged)"
+    if status == "unclear":
+        return f"unclear (page has pictures: {_pictures_text(c)})"
+    missing = f", missing numbers {', '.join(c['missing_numbers'])}" if c["missing_numbers"] else ""
+    return ("**invented (judged)**" if c["quote_source"] == "judged" else "**invented**") + missing
 
 
 def to_markdown(result: dict) -> str:
@@ -1026,9 +1120,14 @@ def to_markdown(result: dict) -> str:
     cit = s["citations"]
     ret = s["retries"]
     usage = s["groq_usage"]
-    status = "**final**" if result["final"] else (
-        f"**not final: {len(result['pending'])} pending**" + (f", {len(result['missing'])} without a saved answer"
-                                                              if result["missing"] else ""))
+    if result["final"]:
+        status = "**final**"
+    else:
+        parts = [f"{len(result['pending'])} pending answer(s)", f"{len(result['unclear_quotes'])} unjudged unclear quote(s)"]
+        if result["missing"]:
+            parts.append(f"{len(result['missing'])} question(s) without a saved answer")
+        status = "**not final: " + ", ".join(parts) + "**"
+    j = result["judgments"]
     answer_commits = ", ".join(f"`{g['commit']}`" + (f" (uncommitted: {', '.join(g['dirty_paths'])})" if g["dirty_paths"] else "")
                                for g in result["answer_git"]) or "–"
     out = [
@@ -1044,12 +1143,13 @@ def to_markdown(result: dict) -> str:
         f"pages: v4 (`{cfg.get('embed_model')}`) + MaxSim, FAISS top {cfg.get('candidates')}, top {cfg.get('top_k')} sent, "
         f"{cfg.get('render_dpi')} DPI.",
         f"- Questions `{result['questions_file']}` (sha256 `{result['questions_sha256'][:12]}…`); checkpoint "
-        f"`{result['checkpoint']['path']}`; judgments `{result['judgments']['path']}` "
-        f"({result['judgments']['count']}, applied {len(result['judgments']['applied'])}).",
+        f"`{result['checkpoint']['path']}`; judgments `{j['path']}` "
+        f"({j['count']} answer(s), {len(j['applied'])} applied; {j['quote_count']} quote(s), "
+        f"{len(j['quotes_applied'])} applied).",
         f"- Scoring rule `{result['scoring']['answer_rule']}`. Quotes: numbers must be whole numbers on the page; "
         f"fuzzy needs ≥ {result['scoring']['quote_rule']['fuzzy_min_len']} characters and similarity ≥ "
-        f"{result['scoring']['quote_rule']['fuzzy_min_ratio']}; pictures count when they cover ≥ "
-        f"{100 * result['scoring']['quote_rule']['picture_min_cover']:.0f}% of the page.",
+        f"{result['scoring']['quote_rule']['fuzzy_min_ratio']}; a quote not found on a page with any embedded "
+        "picture is unclear until judged by eye.",
         "",
         "## Answer accuracy", "",
         *_acc_table({"all": s["overall"], "answerable": s["answerable"], "unanswerable": s["unanswerable"]}, "group"), "",
@@ -1057,7 +1157,7 @@ def to_markdown(result: dict) -> str:
         "### Per PDF", "", *_acc_table(s["by_pdf"], "PDF"), "",
         "### By position of the first expected page among the pages sent (answerable)", "",
         *_acc_table(s["by_expected_position"], "position"), "",
-        f"Supported correct (correct, with a verified quote on an expected page): "
+        f"Supported correct (correct, with a quote on an expected page verified by the text layer or seen by eye): "
         f"{s['supported_correct']} of {s['answerable']['n']} answerable.", "",
         "## Verdicts", "",
         "| id | type | expected | answer | verdict | reason |", "|---|---|---|---|---|---|",
@@ -1073,15 +1173,30 @@ def to_markdown(result: dict) -> str:
             f"- Cited-page accuracy (answerable questions): "
             + (f"{cit['on_expected_page']}/{cit['answerable_total']} ({100 * cit['cited_page_accuracy']:.0f}%)"
                if cit["answerable_total"] else "–"),
-            f"- Quotes: {cit['verified']} verified ({cit['verified_exact']} exact, {cit['verified_fuzzy']} fuzzy), "
-            f"{cit['not_found']} not found ({cit['invented']} invented, {cit['not_found_page_has_pictures']} on pages with "
-            f"pictures), {cit['no_text_layer']} on pages without a text layer. Verified rate "
-            + (f"{100 * cit['quote_verified_rate']:.0f}%." if cit["quote_verified_rate"] is not None else "–."),
+            f"- Quotes ({cit['total']}): verified by text layer {cit['verified_text_layer']} "
+            f"({cit['verified_exact']} exact, {cit['verified_fuzzy']} fuzzy); seen by eye {cit['seen_by_eye']}; "
+            f"**invented {cit['invented']}** ({cit['invented_auto']} automatic, {cit['invented_judged']} judged); "
+            f"unclear, not judged yet {cit['unclear_unjudged']}; no text layer {cit['no_text_layer']}.",
+            "- Verified by text layer: " + (f"{100 * cit['quote_verified_rate']:.0f}%" if cit["quote_verified_rate"] is not None
+                                           else "–")
+            + " of quotes on pages with a text layer. Verified or seen: "
+            + (f"{100 * cit['quote_supported_rate']:.0f}%" if cit["quote_supported_rate"] is not None else "–")
+            + " of the quotes already decided.",
             "", "| id | page | expected page? | quote | quote check |", "|---|---|---|---|---|"]
     for r in result["questions"]:
         for c in r["citations"]:
             out.append(f"| {r['id']} | {c['page']} | {'yes' if c['page_expected'] else 'no'} | {_short(c['quote'], 50)} | "
                        f"{_quote_label(c)} |")
+
+    unclear_rows = [(r, c) for r in result["questions"] for c in r["citations"] if c["quote_auto"] == "unclear"]
+    if unclear_rows:
+        out += ["", "## Unclear quotes (page has pictures)", "",
+                "Not found on the text layer, but the page has embedded pictures, so the quote may be inside one. "
+                "Judge each by looking at the page.", "",
+                "| id | page | quote | pictures | coverage | judgment |", "|---|---|---|---|---|---|"]
+        for r, c in unclear_rows:
+            out.append(f"| {r['id']} | {c['page']} | {_short(c['quote'], 60)} | {c['page_picture_count']} | "
+                       f"{100 * c['page_picture_cover']:.1f}% | {c['quote_judgment'] or '**not judged**'} |")
 
     out += ["", "## Pages sent", "", "| id | pages sent | expected | position |", "|---|---|---|---|"]
     for r in result["questions"]:
@@ -1098,15 +1213,23 @@ def to_markdown(result: dict) -> str:
             "- Reasons: " + (", ".join(f"{k} ×{v}" for k, v in ret["reasons"].items()) or "none") + "."]
 
     pending = [r for r in result["questions"] if r["verdict"] == PENDING]
-    if pending or result["judgments"]["stale"] or result["judgments"]["overrides"]:
+    if pending or result["unclear_quotes"] or j["stale"] or j["overrides"] or j["quotes_stale"] or j["quotes_unused"]:
         out += ["", "## Waiting for a human judgment", ""]
         for r in pending:
-            out.append(f"- **{r['id']}**: expected {r['expected_answer']!r}, answer {r['answer']!r} "
+            out.append(f"- Answer **{r['id']}**: expected {r['expected_answer']!r}, answer {r['answer']!r} "
                        f"({r['auto']['reason']}){' — the saved judgment is for another answer' if r['judgment_stale'] else ''}.")
-        if result["judgments"]["overrides"]:
-            out.append(f"- Judgments overriding a clear automatic verdict: {', '.join(result['judgments']['overrides'])}.")
-        out += ["", "Add to `eval/answer_judgments.json`: "
-                '`{"judgments": {"<id>": {"answer": "<the answer text exactly>", "verdict": "correct", "note": "..."}}}`.']
+        for u in result["unclear_quotes"]:
+            out.append(f"- Quote **{u['id']}** page {u['page']}: {u['quote']!r} (unclear, page has pictures).")
+        for u in j["quotes_stale"]:
+            out.append(f"- Stale quote judgment: {u['id']} page {u['page']} {u['quote']!r} matches no citation now.")
+        for u in j["quotes_unused"]:
+            out.append(f"- Quote judgment not used (the quote is not unclear): {u['id']} page {u['page']} {u['quote']!r}.")
+        if j["overrides"]:
+            out.append(f"- Answer judgments overriding a clear automatic verdict: {', '.join(j['overrides'])}.")
+        out += ["", "Add to `eval/answer_judgments.json` (both parts optional):", "", "```json",
+                '{"answers": {"<id>": {"answer": "<the answer text exactly>", "verdict": "correct", "note": "..."}},',
+                ' "quotes": [{"id": "<id>", "page": 4, "quote": "<the quote text exactly>", "verdict": "seen", "note": "..."}]}',
+                "```"]
 
     out += ["", "## Groq usage", "",
             f"- Tokens: prompt {usage['prompt_tokens']:,}, completion {usage['completion_tokens']:,}, total "
@@ -1245,7 +1368,8 @@ def main(argv: list[str] | None = None) -> int:
     if not args.no_save:
         json_path, md_path = save(result, Path(args.results_dir))
         print(f"Saved {_rel(json_path)} and {md_path.name}"
-              + ("" if result["final"] else f" (not final: {len(result['pending'])} pending)"), file=sys.stderr)
+              + ("" if result["final"] else f" (not final: {len(result['pending'])} pending answer(s), "
+                                            f"{len(result['unclear_quotes'])} unjudged unclear quote(s))"), file=sys.stderr)
     return 0
 
 

@@ -25,11 +25,16 @@ Matching rule (both the quote and the page text get the same treatment):
               FUZZY_MIN_RATIO similar (difflib). Numbers are never fuzzy.
   4. a quote with "..." is split there, and every piece must be verified.
 
-Statuses: ``verified``, ``not_found``, ``no_text_layer`` (the page has no
-letters or digits in its text layer, e.g. a scan). A not-found quote on a page
-whose embedded pictures cover at least PICTURE_MIN_COVER of its area may be
-inside a picture (we can't look without OCR), so only a not-found quote on a
-page without big pictures counts as invented.
+Statuses:
+  verified       found on the page's text layer
+  not_found      not found, and the page has no embedded pictures: invented
+  unclear        not found, but the page has embedded pictures (any size): the
+                 quote may be inside one, and we can't look without OCR, so a
+                 person decides by looking at the page
+  no_text_layer  the page has no letters or digits in its text layer (a scan)
+Any picture counts, whatever its size: on the eval PDFs a diagram holding a
+real quote covers 1.7% of its page, exactly as much as a logo, so no area
+threshold can tell them apart. Picture count and coverage are still recorded.
 """
 
 import os
@@ -45,9 +50,7 @@ import pymupdf
 FUZZY_MIN_LEN = 12  # squashed characters; shorter quotes must match exactly
 FUZZY_MIN_RATIO = 0.90
 WINDOW_SLACK = 0.2  # fuzzy windows are len(quote) +/- 20%
-PICTURE_MIN_COVER = 0.10  # pictures must cover >= 10% of the page to count (a logo does not)
-
-STATUSES = ("verified", "not_found", "no_text_layer")
+STATUSES = ("verified", "not_found", "unclear", "no_text_layer")
 
 _NUMBER = re.compile(r"\d+(?:,\d{2,3})*(?:\.\d+)?")
 _CARET = re.compile(r"(?<=\d)\s*\^\s*(?=\d)")
@@ -69,8 +72,8 @@ class PageText:
 
     @property
     def has_pictures(self) -> bool:
-        """True if the page's pictures are big enough that a quote could hide in them."""
-        return self.picture_cover >= PICTURE_MIN_COVER
+        """True if the page has any embedded picture, of any size (a quote could be inside it)."""
+        return self.picture_count > 0
 
 
 @dataclass(frozen=True)
@@ -81,14 +84,14 @@ class QuoteCheck:
     match: str | None  # "exact" or "fuzzy" when verified
     similarity: float  # best similarity found (1.0 for exact; the lowest piece for "...")
     missing_numbers: tuple[str, ...]  # quote numbers not on the page as whole numbers
-    page_has_pictures: bool  # pictures cover at least PICTURE_MIN_COVER of the page
+    page_has_pictures: bool  # the page has at least one embedded picture
     page_picture_count: int = 0
-    page_picture_cover: float = 0.0
+    page_picture_cover: float = 0.0  # share of the page area the pictures cover, 0..1
 
     @property
     def invented(self) -> bool:
-        """Not found on a page that has a text layer and no big pictures to hide it in."""
-        return self.status == "not_found" and not self.page_has_pictures
+        """Not found on a page that has a text layer and no picture it could hide in."""
+        return self.status == "not_found"
 
 
 # --------------------------------------------------------------------------
@@ -165,7 +168,9 @@ def check_quote(page: PageText, quote: str) -> QuoteCheck:
         quote (str): The model's quote.
 
     Returns:
-        QuoteCheck: status, how it matched, the similarity and any missing numbers.
+        QuoteCheck: status (``verified``, ``not_found``, ``unclear`` when not
+            found on a page with pictures, ``no_text_layer``), how it matched,
+            the similarity and any missing numbers.
     """
     if not page.has_text:
         return QuoteCheck("no_text_layer", None, 0.0, (), *_pictures(page))
@@ -178,8 +183,8 @@ def check_quote(page: PageText, quote: str) -> QuoteCheck:
     if verified:
         match = "exact" if all(r[1] == "exact" for r in results) else "fuzzy"
     missing = tuple(dict.fromkeys(n for r in results for n in r[3]))
-    return QuoteCheck("verified" if verified else "not_found", match,
-                      round(min(r[2] for r in results), 4), missing, *_pictures(page))
+    status = "verified" if verified else ("unclear" if page.has_pictures else "not_found")
+    return QuoteCheck(status, match, round(min(r[2] for r in results), 4), missing, *_pictures(page))
 
 
 def _pictures(page: PageText) -> tuple[bool, int, float]:

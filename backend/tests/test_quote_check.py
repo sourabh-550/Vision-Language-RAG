@@ -16,7 +16,6 @@ import pytest
 from PIL import Image
 
 from backend.app.quote_check import (
-    PICTURE_MIN_COVER,
     check_quote,
     numbers_in,
     page_from_text,
@@ -138,12 +137,21 @@ def test_empty_quote_is_not_found():
     assert check(SAMPLE_P2, " ... ").status == "not_found"
 
 
-def test_not_found_on_a_page_with_big_pictures_is_not_counted_as_invented():
-    big = check(SAMPLE_P2, "Mask (opt.)", picture_count=1, picture_cover=0.25)
-    assert big.status == "not_found" and big.page_has_pictures and not big.invented
-    small = check(SAMPLE_P2, "Mask (opt.)", picture_count=1, picture_cover=0.02)
-    assert small.status == "not_found" and not small.page_has_pictures and small.invented
-    assert small.page_picture_count == 1 and small.page_picture_cover == 0.02
+def test_not_found_on_a_page_with_any_picture_is_unclear_not_invented():
+    # Any size counts: the Attention p4 diagram holding "Mask (opt.)" covers 1.7%, like a logo.
+    for cover in (0.017, 0.25):
+        result = check(SAMPLE_P2, "Mask (opt.)", picture_count=2, picture_cover=cover)
+        assert result.status == "unclear" and result.page_has_pictures and not result.invented
+        assert result.page_picture_count == 2 and result.page_picture_cover == cover
+
+
+def test_not_found_on_a_page_without_pictures_is_invented():
+    result = check(SAMPLE_P2, "Mask (opt.)")
+    assert result.status == "not_found" and not result.page_has_pictures and result.invented
+
+
+def test_pictures_do_not_change_a_verified_quote():
+    assert check(SAMPLE_P2, "1450", picture_count=1, picture_cover=0.01).status == "verified"
 
 
 # --------------------------------------------------------------------------
@@ -185,19 +193,18 @@ def test_blank_pdf_page_has_no_text_layer(pdf):
     assert check_quote(read_page(pdf, 2), "Total Revenue").status == "no_text_layer"
 
 
-def test_logo_sized_picture_does_not_count_as_pictures(pdf):
+def test_logo_sized_picture_makes_a_not_found_quote_unclear(pdf):
     page = read_page(pdf, 3)
-    assert page.picture_count == 1
-    assert 0 < page.picture_cover < PICTURE_MIN_COVER
+    assert page.picture_count == 1 and 0 < page.picture_cover < 0.01  # a 0.8% logo
     result = check_quote(page, "Annual revenue 9,999")
-    assert result.status == "not_found" and result.invented
+    assert result.status == "unclear" and not result.invented
 
 
 def test_half_page_picture_counts_as_pictures(pdf):
     page = read_page(pdf, 4)
     assert page.picture_count == 1 and 0.4 < page.picture_cover < 0.6  # aspect ratio kept: ~47%
     result = check_quote(page, "Mask (opt.)")
-    assert result.status == "not_found" and not result.invented
+    assert result.status == "unclear" and not result.invented
 
 
 def test_read_page_out_of_range(pdf):

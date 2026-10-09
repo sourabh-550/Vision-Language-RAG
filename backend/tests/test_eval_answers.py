@@ -7,6 +7,7 @@ Run from the repo root:
     python -m pytest backend/tests
 """
 
+import io
 import json
 
 import pymupdf
@@ -176,13 +177,38 @@ def test_attempt_entry_records_problems_and_found_false_with_citations():
 # Judgments file
 # --------------------------------------------------------------------------
 
+def write_judgments(path, answers=None, quotes=None):
+    data = {}
+    if answers is not None:
+        data["answers"] = answers
+    if quotes is not None:
+        data["quotes"] = quotes
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+
 def test_load_judgments(tmp_path):
-    assert load_judgments(tmp_path / "missing.json") == {}
+    empty = load_judgments(tmp_path / "missing.json")
+    assert empty.answers == {} and empty.quotes == {}
     path = tmp_path / "j.json"
-    path.write_text(json.dumps({"judgments": {"q1": {"answer": "25", "verdict": "correct", "note": ""}}}), encoding="utf-8")
-    assert load_judgments(path)["q1"]["verdict"] == "correct"
-    path.write_text(json.dumps({"judgments": {"q1": {"answer": "25", "verdict": "maybe"}}}), encoding="utf-8")
-    with pytest.raises(JudgmentsError, match="q1"):
+    write_judgments(path, {"q1": {"answer": "25", "verdict": "correct", "note": ""}},
+                    [{"id": "q3", "page": 4, "quote": "Mask (opt.)", "verdict": "seen", "note": "Figure 2"}])
+    judgments = load_judgments(path)
+    assert judgments.answers["q1"]["verdict"] == "correct"
+    assert judgments.quotes[("q3", 4, "Mask (opt.)")]["verdict"] == "seen"
+
+
+@pytest.mark.parametrize("data, match", [
+    ({"answers": {"q1": {"answer": "25", "verdict": "maybe"}}}, "answers.q1"),
+    ({"quotes": [{"id": "q3", "page": 4, "quote": "x", "verdict": "correct"}]}, "quotes\\[1\\]"),
+    ({"quotes": [{"id": "q3", "page": True, "quote": "x", "verdict": "seen"}]}, "whole number"),
+    ({"quotes": [{"id": "q3", "page": 4, "quote": "x", "verdict": "seen"},
+                 {"id": "q3", "page": 4, "quote": "x", "verdict": "invented"}]}, "judged twice"),
+    ({"judgments": {}}, "answers"),
+])
+def test_load_judgments_problems(tmp_path, data, match):
+    path = tmp_path / "j.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(JudgmentsError, match=match):
         load_judgments(path)
 
 
@@ -227,6 +253,9 @@ def world(tmp_path):
     doc = pymupdf.open()
     for text in ("Company overview", "Total Revenue 1450 FY21 1800 FY22", "Scaled Dot-Product Attention"):
         doc.new_page(width=595, height=842).insert_text((72, 72), text)
+    buffer = io.BytesIO()
+    Image.new("RGB", (60, 120), "gray").save(buffer, format="PNG")
+    doc[2].insert_image(pymupdf.Rect(200, 100, 250, 200), stream=buffer.getvalue())  # a small diagram, 1% of the page
     doc.save(pdf_path)
     doc.close()
     images = {}
@@ -285,11 +314,14 @@ def test_run_saves_every_answer_and_scores_them(world):
     assert rows["q1"]["citations"][0]["quote_status"] == "verified"
     assert rows["q1"]["supported_correct"]
     assert rows["q2"]["verdict"] == CORRECT
-    assert rows["q3"]["citations"][0]["quote_status"] == "not_found"  # "Mask (opt.)" is not on the page
-    assert rows["q3"]["citations"][0]["invented"]
-    assert result["final"] is True
+    # "Mask (opt.)" is not on page 3's text layer, but page 3 has a picture: unclear, not invented.
+    q3 = rows["q3"]["citations"][0]
+    assert (q3["quote_auto"], q3["quote_status"], q3["invented"]) == ("unclear", "unclear", False)
+    assert (q3["page_picture_count"], q3["page_picture_cover"] > 0) == (1, True)
     assert result["summary"]["overall"]["correct"] == 3
-    assert result["summary"]["citations"]["invented"] == 1
+    assert result["summary"]["citations"]["invented"] == 0
+    assert result["unclear_quotes"] == [{"id": "q3", "page": 3, "quote": "Mask (opt.)"}]
+    assert result["final"] is False  # an unjudged unclear quote, like a pending answer
 
 
 def test_daily_limit_stops_cleanly_and_the_next_run_continues(world):
@@ -394,24 +426,21 @@ def test_borderline_is_pending_until_judged_and_judgments_go_stale(world):
     assert result["questions"][0]["auto"]["verdict"] == BORDERLINE
     assert result["pending"] == ["q1"] and result["final"] is False
     assert result["summary"]["overall"]["accuracy_low"] == 0 and result["summary"]["overall"]["accuracy_high"] == 1
-    assert "not final: 1 pending" in to_markdown(result)
+    assert "not final: 1 pending answer(s)" in to_markdown(result)
 
-    world.judgments.write_text(json.dumps({"judgments": {"q1": {"answer": "1,500 crore", "verdict": "wrong"}}}),
-                               encoding="utf-8")
+    write_judgments(world.judgments, {"q1": {"answer": "1,500 crore", "verdict": "wrong"}})
     judged = score(world, "q1")
     assert judged["questions"][0]["verdict"] == WRONG and judged["final"] is True
     assert judged["judgments"]["applied"] == ["q1"]
 
-    world.judgments.write_text(json.dumps({"judgments": {"q1": {"answer": "1,550 crore", "verdict": "wrong"}}}),
-                               encoding="utf-8")
+    write_judgments(world.judgments, {"q1": {"answer": "1,550 crore", "verdict": "wrong"}})
     stale = score(world, "q1")
     assert stale["judgments"]["stale"] == ["q1"] and stale["questions"][0]["verdict"] == PENDING
 
 
 def test_judgment_can_override_a_clear_verdict(world):
     run(world, FakeProvider([reply()]), ids="q1")
-    world.judgments.write_text(json.dumps({"judgments": {"q1": {"answer": "1,450 crore", "verdict": "wrong"}}}),
-                               encoding="utf-8")
+    write_judgments(world.judgments, {"q1": {"answer": "1,450 crore", "verdict": "wrong"}})
     result = score(world, "q1")
     assert result["questions"][0]["verdict"] == WRONG
     assert result["judgments"]["overrides"] == ["q1"]
@@ -462,3 +491,59 @@ def test_recorded_groq_settings_match_what_the_provider_sends(tmp_path, monkeypa
 def test_eval_writes_cover_the_files_the_evaluation_writes(world):
     assert {"eval/runs/", "eval/results/", "eval/answer_judgments.json"} == set(EVAL_WRITES)
     assert eval_answers.default_checkpoint("qwen/qwen3.8-27b").name == "answers_qwen-qwen3.8-27b.jsonl"
+
+
+# --------------------------------------------------------------------------
+# Quote judgments (unclear quotes on pages with pictures)
+# --------------------------------------------------------------------------
+
+MASK = reply(True, "Mask", ((3, "Mask (opt.)"),))
+
+
+def test_unclear_quote_judged_seen(world):
+    run(world, FakeProvider([MASK]), ids="q3")
+    write_judgments(world.judgments, quotes=[{"id": "q3", "page": 3, "quote": "Mask (opt.)", "verdict": "seen"}])
+    result = score(world, "q3")
+    c = result["questions"][0]["citations"][0]
+    assert (c["quote_auto"], c["quote_status"], c["quote_source"]) == ("unclear", "seen", "judged")
+    cit = result["summary"]["citations"]
+    assert (cit["verified_text_layer"], cit["seen_by_eye"], cit["invented"], cit["unclear_unjudged"]) == (0, 1, 0, 0)
+    assert result["questions"][0]["supported_correct"] is True
+    assert result["final"] is True and result["unclear_quotes"] == []
+    assert "seen by eye (judged)" in to_markdown(result)
+
+
+def test_unclear_quote_judged_invented_counts_as_invented(world):
+    run(world, FakeProvider([MASK]), ids="q3")
+    write_judgments(world.judgments, quotes=[{"id": "q3", "page": 3, "quote": "Mask (opt.)", "verdict": "invented"}])
+    cit = score(world, "q3")["summary"]["citations"]
+    assert (cit["invented"], cit["invented_auto"], cit["invented_judged"], cit["seen_by_eye"]) == (1, 0, 1, 0)
+
+
+def test_invented_adds_automatic_and_judged(world):
+    # q1 quotes "1600" on page 2 (no pictures): invented automatically; q3 is judged invented.
+    run(world, FakeProvider([reply(True, "1,600 crore", ((2, "1600"),)), MASK]), ids="q1,q3")
+    write_judgments(world.judgments, quotes=[{"id": "q3", "page": 3, "quote": "Mask (opt.)", "verdict": "invented"}])
+    cit = score(world, "q1,q3")["summary"]["citations"]
+    assert (cit["invented"], cit["invented_auto"], cit["invented_judged"]) == (2, 1, 1)
+
+
+def test_quote_judgment_for_other_text_is_stale(world):
+    run(world, FakeProvider([MASK]), ids="q3")
+    write_judgments(world.judgments, quotes=[{"id": "q3", "page": 3, "quote": "Mask (opt)", "verdict": "seen"}])
+    result = score(world, "q3")
+    assert result["judgments"]["quotes_stale"] == [{"id": "q3", "page": 3, "quote": "Mask (opt)"}]
+    assert result["questions"][0]["citations"][0]["quote_status"] == "unclear"
+    assert result["final"] is False
+    md = to_markdown(result)
+    assert "Stale quote judgment" in md and "## Unclear quotes (page has pictures)" in md
+    assert "| q3 | 3 | Mask (opt.) | 1 |" in md and "**not judged**" in md
+
+
+def test_quote_judgment_only_applies_to_unclear_quotes(world):
+    run(world, FakeProvider([reply()]), ids="q1")  # "1450" is verified on page 2
+    write_judgments(world.judgments, quotes=[{"id": "q1", "page": 2, "quote": "1450", "verdict": "invented"}])
+    result = score(world, "q1")
+    c = result["questions"][0]["citations"][0]
+    assert c["quote_status"] == "verified" and c["quote_judgment_unused"] is True
+    assert result["judgments"]["quotes_unused"] == [{"id": "q1", "page": 2, "quote": "1450"}]

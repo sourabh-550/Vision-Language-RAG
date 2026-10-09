@@ -1,0 +1,1805 @@
+{
+  "kind": "answers",
+  "created_utc": "2026-10-09T18:25:34+00:00",
+  "final": true,
+  "missing": [],
+  "pending": [],
+  "unclear_quotes": [],
+  "git": {
+    "commit": "26ea08b",
+    "dirty": false,
+    "dirty_paths": []
+  },
+  "git_ignored_paths": [
+    "eval/runs/",
+    "eval/results/",
+    "eval/answer_judgments.json"
+  ],
+  "answer_git": [
+    {
+      "commit": "d256e51",
+      "dirty_paths": []
+    }
+  ],
+  "questions_file": "eval/questions.json",
+  "questions_sha256": "776135d2a800afe7abf93b449d16091b39238c369179dccf4a0cba29363e5664",
+  "checkpoint": {
+    "path": "eval/runs/answers_qwen-qwen3.8-27b.jsonl",
+    "sha256": "103df367e91b15e0e1dfcbd9c902efb3bca123c6331035c9e8fdae6786a7cf84",
+    "bad_lines": 0,
+    "created_utc": "2026-10-09T17:14:40+00:00",
+    "config": {
+      "provider": "groq",
+      "model": "qwen/qwen3.8-27b",
+      "embed_model": "jina-embeddings-v4",
+      "render_dpi": 150,
+      "top_k": 3,
+      "candidates": 20,
+      "rerank": true,
+      "temperature": 0,
+      "max_completion_tokens": 512,
+      "reasoning_effort": "none",
+      "response_format": "json_schema (strict)",
+      "system_prompt_sha256": "9857e06fbf76d16208148489ffbd61964a2ea587389cb03a9ff9c94ba151c1dd",
+      "schema_sha256": "6e1f1b86db38222908ccb920e8a4ff454932f1358427316d80fa631bc16f98fb"
+    }
+  },
+  "judgments": {
+    "path": "eval/answer_judgments.json",
+    "sha256": "5d254b8a2697499d0504b8d51c0fb87ae24c1714285c014dd14b3f7ccc12c9c3",
+    "count": 0,
+    "applied": [],
+    "stale": [],
+    "overrides": [],
+    "quote_count": 1,
+    "quotes_applied": [
+      {
+        "id": "attn-03",
+        "page": 4,
+        "quote": "Mask (opt.)"
+      }
+    ],
+    "quotes_stale": [],
+    "quotes_unused": [],
+    "unknown_ids": []
+  },
+  "scoring": {
+    "answer_rule": "answers-v1",
+    "quote_rule": {
+      "version": "quotes-v2",
+      "fuzzy_min_len": 12,
+      "fuzzy_min_ratio": 0.9,
+      "numbers": "every quote number must be on the page as a whole number (exact and fuzzy)",
+      "protected_tokens": "numbers and code words (2+ capitals, or letters and digits mixed) must sit inside one equal block of the alignment, unglued, where the quote matched (exact and fuzzy)",
+      "pictures": "a not-found quote on a page with any embedded picture is unclear until judged by eye"
+    }
+  },
+  "counts": {
+    "selected": 22,
+    "scored": 22,
+    "all_questions": 22
+  },
+  "summary": {
+    "overall": {
+      "n": 22,
+      "correct": 17,
+      "wrong": 5,
+      "pending": 0,
+      "accuracy_low": 0.7727272727272727,
+      "accuracy_high": 0.7727272727272727
+    },
+    "answerable": {
+      "n": 18,
+      "correct": 15,
+      "wrong": 3,
+      "pending": 0,
+      "accuracy_low": 0.8333333333333334,
+      "accuracy_high": 0.8333333333333334
+    },
+    "unanswerable": {
+      "n": 4,
+      "correct": 2,
+      "wrong": 2,
+      "pending": 0,
+      "accuracy_low": 0.5,
+      "accuracy_high": 0.5
+    },
+    "by_type": {
+      "table": {
+        "n": 6,
+        "correct": 5,
+        "wrong": 1,
+        "pending": 0,
+        "accuracy_low": 0.8333333333333334,
+        "accuracy_high": 0.8333333333333334
+      },
+      "chart": {
+        "n": 5,
+        "correct": 3,
+        "wrong": 2,
+        "pending": 0,
+        "accuracy_low": 0.6,
+        "accuracy_high": 0.6
+      },
+      "text": {
+        "n": 7,
+        "correct": 7,
+        "wrong": 0,
+        "pending": 0,
+        "accuracy_low": 1.0,
+        "accuracy_high": 1.0
+      },
+      "unanswerable": {
+        "n": 4,
+        "correct": 2,
+        "wrong": 2,
+        "pending": 0,
+        "accuracy_low": 0.5,
+        "accuracy_high": 0.5
+      }
+    },
+    "by_pdf": {
+      "vision_rag_5_page_test_document.pdf": {
+        "n": 5,
+        "correct": 3,
+        "wrong": 2,
+        "pending": 0,
+        "accuracy_low": 0.6,
+        "accuracy_high": 0.6
+      },
+      "infosys_q1fy27.pdf": {
+        "n": 10,
+        "correct": 8,
+        "wrong": 2,
+        "pending": 0,
+        "accuracy_low": 0.8,
+        "accuracy_high": 0.8
+      },
+      "attention_paper.pdf": {
+        "n": 7,
+        "correct": 6,
+        "wrong": 1,
+        "pending": 0,
+        "accuracy_low": 0.8571428571428571,
+        "accuracy_high": 0.8571428571428571
+      }
+    },
+    "by_expected_position": {
+      "1st": {
+        "n": 15,
+        "correct": 13,
+        "wrong": 2,
+        "pending": 0,
+        "accuracy_low": 0.8666666666666667,
+        "accuracy_high": 0.8666666666666667
+      },
+      "2nd": {
+        "n": 3,
+        "correct": 2,
+        "wrong": 1,
+        "pending": 0,
+        "accuracy_low": 0.6666666666666666,
+        "accuracy_high": 0.6666666666666666
+      }
+    },
+    "supported_correct": 15,
+    "found_but_says_not_found": [
+      "attn-07"
+    ],
+    "citations": {
+      "total": 25,
+      "answerable_total": 22,
+      "on_expected_page": 22,
+      "cited_page_accuracy": 1.0,
+      "verified_text_layer": 22,
+      "verified_exact": 22,
+      "verified_fuzzy": 0,
+      "seen_by_eye": 1,
+      "invented": 2,
+      "invented_auto": 2,
+      "invented_judged": 0,
+      "unclear_unjudged": 0,
+      "unclear_total": 1,
+      "no_text_layer": 0,
+      "quote_verified_rate": 0.88,
+      "quote_supported_rate": 0.92
+    },
+    "retries": {
+      "questions_retried": 1,
+      "calls": 23,
+      "reasons": {
+        "found false with citations": 1
+      },
+      "answer_errors": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "found_false_with_citations_attempts": 1
+    },
+    "groq_usage": {
+      "prompt_tokens": 127458,
+      "completion_tokens": 1184,
+      "total_tokens": 128642,
+      "counted_input_tokens": 144793
+    },
+    "seconds": 1404.5,
+    "wait_seconds": 1363.3
+  },
+  "questions": [
+    {
+      "id": "sample-01",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "type": "table",
+      "question": "How many employees work in South India?",
+      "expected_pages": [
+        3
+      ],
+      "expected_answer": "120",
+      "pages_sent": [
+        3,
+        1,
+        5
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "120",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "exact"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 3,
+          "quote": "South India ... 120",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5534,
+        "completion_tokens": 38,
+        "total_tokens": 5572
+      },
+      "counted_input_tokens": 6290,
+      "seconds": 1.8,
+      "wait_seconds": 0.0,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:14:42+00:00"
+    },
+    {
+      "id": "sample-02",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "type": "chart",
+      "question": "What was SmartRetail's revenue in FY 2021?",
+      "expected_pages": [
+        2
+      ],
+      "expected_answer": "1,450 crore",
+      "pages_sent": [
+        1,
+        2,
+        5
+      ],
+      "expected_position": 2,
+      "status": "answered",
+      "found": true,
+      "answer": "1,450 crore",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "exact"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 2,
+          "quote": "1450",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5540,
+        "completion_tokens": 38,
+        "total_tokens": 5578
+      },
+      "counted_input_tokens": 6290,
+      "seconds": 61.7,
+      "wait_seconds": 59.9,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:15:44+00:00"
+    },
+    {
+      "id": "sample-03",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "type": "unanswerable",
+      "question": "What is SmartRetail's market share in Europe?",
+      "expected_pages": [],
+      "expected_answer": "",
+      "pages_sent": [
+        3,
+        1,
+        4
+      ],
+      "expected_position": null,
+      "status": "answered",
+      "found": false,
+      "answer": "",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "said not found"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [],
+      "supported_correct": false,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5536,
+        "completion_tokens": 15,
+        "total_tokens": 5551
+      },
+      "counted_input_tokens": 6291,
+      "seconds": 61.5,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:16:46+00:00"
+    },
+    {
+      "id": "infy-01",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "table",
+      "question": "What was Infosys' Q1FY27 revenue in USD?",
+      "expected_pages": [
+        1,
+        2,
+        3
+      ],
+      "expected_answer": "USD 5,082 Mn",
+      "pages_sent": [
+        4,
+        2,
+        1
+      ],
+      "expected_position": 2,
+      "status": "answered",
+      "found": true,
+      "answer": "USD 5,082 Mn",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "exact"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 1,
+          "quote": "Q1FY27 revenue stood at USD 5,082 Mn",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": true,
+          "page_picture_count": 2,
+          "page_picture_cover": 0.0592,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        },
+        {
+          "page": 2,
+          "quote": "Revenue (Mn USD) 5,082",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5540,
+        "completion_tokens": 76,
+        "total_tokens": 5616
+      },
+      "counted_input_tokens": 6290,
+      "seconds": 61.7,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:17:48+00:00"
+    },
+    {
+      "id": "infy-02",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "text",
+      "question": "What was the revised FY27 revenue growth guidance?",
+      "expected_pages": [
+        1,
+        3,
+        4
+      ],
+      "expected_answer": "1.5-3% in constant currency (cut from 1.5-3.5%)",
+      "pages_sent": [
+        3,
+        4,
+        1
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "1.5%–3% CC (constant currency)",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "exact"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 3,
+          "quote": "FY27 revenue growth guidance was revised to 1.5%–3% CC",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        },
+        {
+          "page": 1,
+          "quote": "FY27 CC revenue guidance was cut to 1.5–3%",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": true,
+          "page_picture_count": 2,
+          "page_picture_cover": 0.0592,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5537,
+        "completion_tokens": 84,
+        "total_tokens": 5621
+      },
+      "counted_input_tokens": 6292,
+      "seconds": 61.7,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:18:49+00:00"
+    },
+    {
+      "id": "infy-03",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "text",
+      "question": "What percentage of revenue came from AI services?",
+      "expected_pages": [
+        1,
+        3
+      ],
+      "expected_answer": "8.2%",
+      "pages_sent": [
+        1,
+        3,
+        5
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "8.2%",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "exact"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 1,
+          "quote": "AI revenue hit 8.2% of total",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": true,
+          "page_picture_count": 2,
+          "page_picture_cover": 0.0592,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        },
+        {
+          "page": 3,
+          "quote": "AI services revenue increased to 8.2% of revenue",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5535,
+        "completion_tokens": 64,
+        "total_tokens": 5599
+      },
+      "counted_input_tokens": 6292,
+      "seconds": 61.6,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:19:51+00:00"
+    },
+    {
+      "id": "infy-04",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "table",
+      "question": "What was Infosys' Q1FY27 adjusted PAT?",
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_answer": "INR 7,775 Cr (INR 77,750 Mn)",
+      "pages_sent": [
+        2,
+        6,
+        4
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "11,028",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "wrong",
+        "reason": "7,775: missing"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "wrong",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 2,
+          "quote": "Adjusted PAT 11,028",
+          "page_expected": true,
+          "quote_auto": "not_found",
+          "match": null,
+          "similarity": 0.9375,
+          "missing_numbers": [],
+          "changed_tokens": [
+            "PAT"
+          ],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "invented",
+          "quote_source": "auto",
+          "invented": true
+        }
+      ],
+      "supported_correct": false,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5539,
+        "completion_tokens": 43,
+        "total_tokens": 5582
+      },
+      "counted_input_tokens": 6289,
+      "seconds": 61.4,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:20:53+00:00"
+    },
+    {
+      "id": "infy-05",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "text",
+      "question": "How much was Infosys' Q1FY27 free cash flow?",
+      "expected_pages": [
+        1,
+        3
+      ],
+      "expected_answer": "USD 955 Mn",
+      "pages_sent": [
+        3,
+        6,
+        1
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "USD 955 Mn",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "exact"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 1,
+          "quote": "Free cash flow stood at USD 955 Mn",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": true,
+          "page_picture_count": 2,
+          "page_picture_cover": 0.0592,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        },
+        {
+          "page": 3,
+          "quote": "Free cash flow stood at USD 955 Mn",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5541,
+        "completion_tokens": 67,
+        "total_tokens": 5608
+      },
+      "counted_input_tokens": 6291,
+      "seconds": 61.6,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:21:55+00:00"
+    },
+    {
+      "id": "infy-06",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "table",
+      "question": "Which business segment had the highest year-on-year revenue growth in Q1FY27?",
+      "expected_pages": [
+        2
+      ],
+      "expected_answer": "Life Sciences (23.6% YoY)",
+      "pages_sent": [
+        2,
+        5,
+        3
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "Life Sciences",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "words 2 of 2"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 2,
+          "quote": "Life Sciences ... 23.6%",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5544,
+        "completion_tokens": 38,
+        "total_tokens": 5582
+      },
+      "counted_input_tokens": 6299,
+      "seconds": 61.7,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:22:57+00:00"
+    },
+    {
+      "id": "infy-07",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "text",
+      "question": "What was the total large-deal TCV in Q1FY27?",
+      "expected_pages": [
+        1,
+        3
+      ],
+      "expected_answer": "USD 3.6 Bn",
+      "pages_sent": [
+        3,
+        1,
+        5
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "USD 3.6 Bn",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "exact"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 3,
+          "quote": "Large deal TCV stood at USD 3.6 Bn across 22 deals",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5542,
+        "completion_tokens": 53,
+        "total_tokens": 5595
+      },
+      "counted_input_tokens": 6291,
+      "seconds": 61.5,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:23:58+00:00"
+    },
+    {
+      "id": "infy-08",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "text",
+      "question": "What target price did Arihant Capital give for Infosys?",
+      "expected_pages": [
+        1
+      ],
+      "expected_answer": "INR 1,421",
+      "pages_sent": [
+        1,
+        7,
+        8
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "INR 1,421",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "exact"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 1,
+          "quote": "Target Price: INR 1,421",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": true,
+          "page_picture_count": 2,
+          "page_picture_cover": 0.0592,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5539,
+        "completion_tokens": 47,
+        "total_tokens": 5586
+      },
+      "counted_input_tokens": 6294,
+      "seconds": 62.0,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:25:00+00:00"
+    },
+    {
+      "id": "sample-04",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "type": "chart",
+      "question": "What was SmartRetail's revenue in FY 2022?",
+      "expected_pages": [
+        2
+      ],
+      "expected_answer": "1,800 crore",
+      "pages_sent": [
+        1,
+        2,
+        5
+      ],
+      "expected_position": 2,
+      "status": "answered",
+      "found": true,
+      "answer": "1600",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "wrong",
+        "reason": "1,800: missing"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "wrong",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 2,
+          "quote": "1600",
+          "page_expected": true,
+          "quote_auto": "not_found",
+          "match": null,
+          "similarity": 0.8571,
+          "missing_numbers": [
+            "1600"
+          ],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "invented",
+          "quote_source": "auto",
+          "invented": true
+        }
+      ],
+      "supported_correct": false,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5540,
+        "completion_tokens": 36,
+        "total_tokens": 5576
+      },
+      "counted_input_tokens": 6290,
+      "seconds": 61.4,
+      "wait_seconds": 59.9,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:26:02+00:00"
+    },
+    {
+      "id": "sample-05",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "type": "unanswerable",
+      "question": "What was SmartRetail's revenue in FY 2019?",
+      "expected_pages": [],
+      "expected_answer": "",
+      "pages_sent": [
+        1,
+        5,
+        2
+      ],
+      "expected_position": null,
+      "status": "answered",
+      "found": true,
+      "answer": "1,200 crore",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "wrong",
+        "reason": "answered an unanswerable question"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "wrong",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 2,
+          "quote": "1,200 crore in FY 2020",
+          "page_expected": false,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": false,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5540,
+        "completion_tokens": 48,
+        "total_tokens": 5588
+      },
+      "counted_input_tokens": 6290,
+      "seconds": 61.5,
+      "wait_seconds": 59.9,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:27:03+00:00"
+    },
+    {
+      "id": "infy-09",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "chart",
+      "question": "What was Infosys' EBIT margin in Q3FY26?",
+      "expected_pages": [
+        4
+      ],
+      "expected_answer": "18.37%",
+      "pages_sent": [
+        4,
+        2,
+        6
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "20.82%",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "wrong",
+        "reason": "18.37: missing"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "wrong",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 4,
+          "quote": "20.82%",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": false,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5541,
+        "completion_tokens": 38,
+        "total_tokens": 5579
+      },
+      "counted_input_tokens": 6290,
+      "seconds": 61.5,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:28:05+00:00"
+    },
+    {
+      "id": "infy-10",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "unanswerable",
+      "question": "What share of Infosys' Q1FY27 revenue came from Japan?",
+      "expected_pages": [],
+      "expected_answer": "",
+      "pages_sent": [
+        5,
+        1,
+        2
+      ],
+      "expected_position": null,
+      "status": "answered",
+      "found": false,
+      "answer": "",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "said not found"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [],
+      "supported_correct": false,
+      "attempts": 2,
+      "retry_reasons": [
+        "found false with citations"
+      ],
+      "found_false_with_citations_attempts": 1,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 11120,
+        "completion_tokens": 124,
+        "total_tokens": 11244
+      },
+      "counted_input_tokens": 12624,
+      "seconds": 123.2,
+      "wait_seconds": 119.7,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:30:09+00:00"
+    },
+    {
+      "id": "attn-01",
+      "pdf": "attention_paper.pdf",
+      "type": "table",
+      "question": "In the model variation experiments, what development BLEU score did the single-head model get?",
+      "expected_pages": [
+        9
+      ],
+      "expected_answer": "24.9",
+      "pages_sent": [
+        9,
+        1,
+        8
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "24.9",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "exact"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 9,
+          "quote": "5.29 24.9",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5544,
+        "completion_tokens": 40,
+        "total_tokens": 5584
+      },
+      "counted_input_tokens": 6303,
+      "seconds": 169.5,
+      "wait_seconds": 166.7,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:32:58+00:00"
+    },
+    {
+      "id": "attn-02",
+      "pdf": "attention_paper.pdf",
+      "type": "table",
+      "question": "What training cost in FLOPs is reported for the base Transformer model?",
+      "expected_pages": [
+        8
+      ],
+      "expected_answer": "3.3 x 10^18",
+      "pages_sent": [
+        8,
+        1,
+        9
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "3.3 · 10^18",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "exact"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 8,
+          "quote": "3.3 · 10^18",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5541,
+        "completion_tokens": 48,
+        "total_tokens": 5589
+      },
+      "counted_input_tokens": 6298,
+      "seconds": 1.5,
+      "wait_seconds": 0.0,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:46:29+00:00"
+    },
+    {
+      "id": "attn-03",
+      "pdf": "attention_paper.pdf",
+      "type": "chart",
+      "question": "In the Scaled Dot-Product Attention diagram, which step is marked as optional?",
+      "expected_pages": [
+        4
+      ],
+      "expected_answer": "Mask",
+      "pages_sent": [
+        4,
+        5,
+        3
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "Mask",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "words 1 of 1"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 4,
+          "quote": "Mask (opt.)",
+          "page_expected": true,
+          "quote_auto": "unclear",
+          "match": null,
+          "similarity": 0.6667,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": true,
+          "page_picture_count": 2,
+          "page_picture_cover": 0.0626,
+          "quote_judgment": "seen",
+          "quote_judgment_unused": false,
+          "quote_status": "seen",
+          "quote_source": "judged",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5543,
+        "completion_tokens": 32,
+        "total_tokens": 5575
+      },
+      "counted_input_tokens": 6299,
+      "seconds": 61.4,
+      "wait_seconds": 59.9,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:47:31+00:00"
+    },
+    {
+      "id": "attn-04",
+      "pdf": "attention_paper.pdf",
+      "type": "chart",
+      "question": "In the attention visualization of Figure 3, attention is shown for which word?",
+      "expected_pages": [
+        13
+      ],
+      "expected_answer": "making",
+      "pages_sent": [
+        13,
+        14,
+        15
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "making",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "words 1 of 1"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 13,
+          "quote": "the word 'making'",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5545,
+        "completion_tokens": 34,
+        "total_tokens": 5579
+      },
+      "counted_input_tokens": 6300,
+      "seconds": 61.4,
+      "wait_seconds": 59.9,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:48:32+00:00"
+    },
+    {
+      "id": "attn-05",
+      "pdf": "attention_paper.pdf",
+      "type": "text",
+      "question": "About how long did one training step take for the base models?",
+      "expected_pages": [
+        7
+      ],
+      "expected_answer": "About 0.4 seconds",
+      "pages_sent": [
+        7,
+        8,
+        9
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "about 0.4 seconds",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "exact"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 7,
+          "quote": "each training step took about 0.4 seconds",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5539,
+        "completion_tokens": 44,
+        "total_tokens": 5583
+      },
+      "counted_input_tokens": 6295,
+      "seconds": 61.5,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:49:34+00:00"
+    },
+    {
+      "id": "attn-06",
+      "pdf": "attention_paper.pdf",
+      "type": "text",
+      "question": "How large was the shared source-target vocabulary used for English-German?",
+      "expected_pages": [
+        7
+      ],
+      "expected_answer": "About 37,000 tokens",
+      "pages_sent": [
+        7,
+        9,
+        8
+      ],
+      "expected_position": 1,
+      "status": "answered",
+      "found": true,
+      "answer": "about 37000 tokens",
+      "answer_says_not_found": null,
+      "auto": {
+        "verdict": "correct",
+        "reason": "exact"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "correct",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 7,
+          "quote": "shared source-target vocabulary of about 37000 tokens",
+          "page_expected": true,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": true,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5540,
+        "completion_tokens": 49,
+        "total_tokens": 5589
+      },
+      "counted_input_tokens": 6298,
+      "seconds": 61.7,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:50:36+00:00"
+    },
+    {
+      "id": "attn-07",
+      "pdf": "attention_paper.pdf",
+      "type": "unanswerable",
+      "question": "How much GPU memory did training the big Transformer model require?",
+      "expected_pages": [],
+      "expected_answer": "",
+      "pages_sent": [
+        8,
+        7,
+        1
+      ],
+      "expected_position": null,
+      "status": "answered",
+      "found": true,
+      "answer": "The document does not state the GPU memory required for training the big Transformer model. It mentions the number of GPUs (8 NVIDIA P100 GPUs) and the number of training steps (300,000 steps), but not the memory usage.",
+      "answer_says_not_found": "does not state",
+      "auto": {
+        "verdict": "wrong",
+        "reason": "answered an unanswerable question"
+      },
+      "judgment": null,
+      "judgment_stale": false,
+      "verdict": "wrong",
+      "verdict_source": "auto",
+      "judgment_overrides_auto": false,
+      "citations": [
+        {
+          "page": 7,
+          "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs.",
+          "page_expected": false,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        },
+        {
+          "page": 7,
+          "quote": "The big models were trained for 300,000 steps (3.5 days).",
+          "page_expected": false,
+          "quote_auto": "verified",
+          "match": "exact",
+          "similarity": 1.0,
+          "missing_numbers": [],
+          "changed_tokens": [],
+          "page_has_pictures": false,
+          "page_picture_count": 0,
+          "page_picture_cover": 0.0,
+          "quote_judgment": null,
+          "quote_judgment_unused": false,
+          "quote_status": "verified",
+          "quote_source": "text layer",
+          "invented": false
+        }
+      ],
+      "supported_correct": false,
+      "attempts": 1,
+      "retry_reasons": [],
+      "found_false_with_citations_attempts": 0,
+      "json_validate_failed": 0,
+      "failed_generation_present": 0,
+      "usage": {
+        "prompt_tokens": 5538,
+        "completion_tokens": 128,
+        "total_tokens": 5666
+      },
+      "counted_input_tokens": 6297,
+      "seconds": 61.7,
+      "wait_seconds": 59.8,
+      "git": {
+        "commit": "d256e51",
+        "dirty": false,
+        "dirty_paths": []
+      },
+      "asked_utc": "2026-10-09T17:51:38+00:00"
+    }
+  ]
+}

@@ -41,4 +41,4 @@ Question 2 is the most important moment: it shows why the checks exist.
 
 ## Likely question: "Isn't this just keyword search?"
 
-On clean PDFs, keyword search finds the right page equally well: 16 of 18, against 15 for DocLens. DocLens also works on pages without text, such as scans, reads charts, and checks its answers. We have not yet tested it on real scans.
+On clean PDFs, keyword search finds the right page equally well: 16 of 18, against 15 for DocLens. On a scan there is no text to search. We made our pages look like scans, and DocLens still had the right page in its top three for all 33 questions. (These were simulated scans, and we measured the page search, not the answers.) DocLens also reads charts and checks its answers.

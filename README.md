@@ -49,7 +49,16 @@ Measured on 22 questions about three PDFs: a 5-page sample, an Infosys research 
 
 **Answering:** 17 of 22 answers were right. The search had found the right page for every question that has one, so the errors came from the model's reading: three misread numbers, and two answers to questions the document does not answer. That is why the checks exist.
 
-**Against keyword search:** on these three PDFs, which all have a clean text layer, plain BM25 keyword search is as good as DocLens (16 of 18 right pages first, against 15). The image approach pays off on documents with no text layer, such as scans, where keyword search has nothing to work with.
+**Against keyword search:** on these three PDFs, which all have a clean text layer, plain BM25 keyword search is as good as DocLens (16 of 18 right pages first, against 15). The image approach pays off when there is no text layer:
+
+**On scan-like pages** (33 answerable questions, including 15 newer ones; every page made grey, tilted, blurred and noisy)
+
+| | DocLens, clean pages | DocLens, scan-like pages | Keyword search on a scan (no text, so chance) |
+|---|---|---|---|
+| Right page first | 28 of 33 | **29 of 33** | 16% |
+| Right page in the top 3 | 33 of 33 | **33 of 33** | 44% |
+
+These are simulated scans, only the page search was measured, and we did not compare against running OCR first.
 
 The full tables are in [eval/results](eval/results), and [eval/README.md](eval/README.md) explains how each number is measured.
 

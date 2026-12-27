@@ -2,7 +2,7 @@
 
 Ask a question about a PDF and get an answer you can check: DocLens shows the place on the page the answer came from, and warns you when that evidence doesn't hold up.
 
-![DocLens with two answers. One is marked doubtful because its quote is not on the page; the other is checked and highlighted in the table it came from.](docs/images/workspace.png)
+![The reading screen of DocLens. The open answer, 120, is checked and marked in yellow in the table it came from. An earlier answer is marked doubtful.](docs/images/workspace.png)
 
 DocLens reads documents the way a person does, by looking at the pages. It searches images of the pages and gives those images to a vision model, so tables, charts and scans need no text extraction and no OCR. This is a B.Tech final-year project and runs entirely on free API plans.
 
@@ -85,7 +85,7 @@ npm ci
 npm run dev                                 # opens on http://localhost:8080
 ```
 
-Add a PDF (up to 50 pages and 50 MB), or start with the built-in sample. The free Groq plan allows about one question a minute and about 30 a day; the app shows the wait and remembers answers it already has.
+Add a PDF (up to 50 pages and 50 MB), or start with the built-in sample. The free Groq plan allows about one question a minute and about 30 a day; the app shows the wait and remembers answers it already has. While reading a document, press `?` for the keyboard shortcuts.
 
 There is also a command line:
 

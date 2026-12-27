@@ -19,14 +19,14 @@ For whoever presents DocLens, live or in a recorded video.
 
 | Time | Do | Say |
 |---|---|---|
-| 0:00 | Show the library page | "DocLens answers questions about a PDF from images of its pages, and then checks its own answer." |
+| 0:00 | Show the top of the home page, where a real saved answer is replayed | "DocLens answers questions about a PDF from images of its pages, and then checks its own answer." |
 | 0:20 | Drop in a short PDF (2 to 5 pages) and show the pages being read | "Each page becomes an image. There is no OCR." |
 | 0:50 | Open the sample report. Ask **1. How many employees work in South India?** | "120. The strip is cut from the real page, and the label and the number are marked in the same row." |
-| 1:30 | Click the strip | "The same evidence on the full page, so you can check it yourself." |
-| 1:50 | Open "How the page was found" | "FAISS makes the first ranking, and MaxSim looks at the details and decides the final order." |
+| 1:30 | Click the strip, then press **f** to see the whole page | "It zooms in on the same evidence on the real page, so you can check it yourself." |
+| 1:50 | Open "How the page was found" | "Each line is a page. FAISS makes the first ranking on the left, and MaxSim looks at the details and decides the final order on the right." |
 | 2:15 | Ask **2. What was SmartRetail's revenue in FY 2022?** | "The model says 1600 and even gives a quote. But 1600 isn't on that page, so DocLens warns. The chart says 1,800." |
 | 3:00 | Ask your new question | "This one is live. The free plan allows about one question a minute, and the app shows the wait." |
-| 3:40 | Finish on the results table in the README | "The right page was in the top three for all 18 questions that have an answer. 17 of 22 answers were right, and the app warned about or corrected the other five." |
+| 3:40 | Go back to the home page and click "Test results" | "Each dot is one question. The right page was among the three for all 33 questions that have an answer. On 20 newer questions 14 answers were right, and the first version of the checks warned about 5 of the 6 wrong ones without a false alarm." |
 
 Question 2 is the most important moment: it shows why the checks exist.
 

@@ -3,12 +3,15 @@ import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
-  const queryClient = new QueryClient();
+  // One client per request: a module-level QueryClient leaks cached data between SSR requests.
+  // No retries: when the local server is down, say so at once instead of after several tries.
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
   const router = createRouter({
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,
   });
 

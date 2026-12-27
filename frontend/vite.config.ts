@@ -7,6 +7,13 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  vite: {
+    server: {
+      // For a demo through one public address: the page and /api both come from this server.
+      proxy: { "/api": "http://localhost:8000" },
+      allowedHosts: [".trycloudflare.com"],
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

@@ -27,10 +27,15 @@ export function DropSheet({ onFile, busy }: { onFile: (file: File) => void; busy
         over ? "border-ink bg-marker" : "border-rule bg-paper"
       }`}
     >
-      {/* The fold: one triangle hides the sheet's corner, the other is the turned-over paper. */}
-      <svg viewBox="0 0 28 28" aria-hidden="true" className="absolute -top-px -right-px size-7">
-        <path d="M0 0H28V28Z" className="fill-panel" />
-        <path d="M0 0V28H28Z" className="fill-desk stroke-rule" />
+      {/* The fold: one triangle hides the sheet's corner, the other is the turned-over paper.
+          The first reaches 1px past the edge, or the border shows through on scaled screens. */}
+      <svg
+        viewBox="0 0 28 28"
+        aria-hidden="true"
+        className="absolute -top-px -right-px size-7 overflow-visible"
+      >
+        <path d="M0 0V-1H29V28H28Z" className="fill-panel" />
+        <path d="M0 0V28H28Z" strokeLinejoin="round" className="fill-desk stroke-rule" />
       </svg>
 
       <p className="heading text-lg">{busy ? "Adding the PDF" : "Drop a PDF here"}</p>

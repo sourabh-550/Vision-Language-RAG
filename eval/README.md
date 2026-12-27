@@ -1,6 +1,6 @@
 # Evaluation questions
 
-Hand-written test questions for comparing retrieval (clip-v2, v4 single, v4 + MaxSim) and for scoring Groq's answers.
+Our own test questions (drafted with an AI assistant) for comparing retrieval (clip-v2, v4 single, v4 + MaxSim) and for scoring Groq's answers.
 
 ## Files
 
@@ -8,6 +8,9 @@ Hand-written test questions for comparing retrieval (clip-v2, v4 single, v4 + Ma
 |---|---|---|
 | `questions.template.json` | yes | The format, with 3 example questions on the sample PDF |
 | `questions.json` | yes | The real question set (start by copying the template) |
+| `questions_checks.json` | yes | 20 newer questions, used to test the app's own checks fairly (see [The app's checks](#the-apps-checks)). Written by an AI assistant; the team's review is pending. |
+| `evidence_boxes.json` | yes | Where each correct answer is printed on its page. Marked by an AI assistant; the team's review is pending. |
+| `kaggle/` | yes | The ViDoRe V3 notebook and the vectors it is checked against (see [ViDoRe V3 on Kaggle](#vidore-v3-on-kaggle)). |
 | `pdfs/` | **no** | Third-party PDFs (Infosys report, Attention paper). Download them from each `source_url`. |
 | `results/` | yes | Retrieval and answer results, one `.json` + `.md` pair per run (see [Results](#results-results-committed) below). |
 | `runs/` | yes | Answer checkpoints: every raw Groq answer, so scoring can be rerun for free (see [Answer accuracy](#answer-accuracy-runs-and-results)). |
@@ -204,3 +207,44 @@ Each scored run writes `results/answers_<YYYYMMDD-HHMMSSZ>.json` and `.md`. They
 - retries and Groq tokens
 
 Results are written only when every selected question has a saved answer.
+
+## Keyword search on text (`results/text_baseline_*`)
+
+`python -m backend.app.eval_text_baseline [--questions FILE] [--no-save]` compares DocLens's image search with BM25 keyword search on the PDF's text layer. No API calls.
+
+This is a baseline for the report only. The app never searches text. "BM25, scanned copy" is the same document without a text layer: there is nothing to search, so it is scored as a random page order.
+
+## The app's checks
+
+`python -m backend.app.eval_checks [--no-save]` runs the app's checks on answers that are already saved, so it costs nothing. For each version of the checks it reports:
+
+- **wrong answers warned about**: marked doubtful;
+- **corrected to "not found"**: the model said "found", but its text says the document doesn't have it;
+- **false alarms**: right answers marked doubtful or thrown away;
+- **highlight covers the printed answer**: a highlight covers at least half of a place in `evidence_boxes.json`.
+
+Which numbers are a fair test:
+
+| | `questions.json` | `questions_checks.json` |
+|---|---|---|
+| `checks-v1` | no: written after seeing these errors | yes: fixed before these questions were asked |
+| `checks-v2` | no | only chk-15 to chk-20, which had no answers when it was written |
+
+To answer the newer questions (about 6.5K Groq tokens each; it continues where it stopped):
+
+```powershell
+python -m backend.app.eval_answers --questions eval/questions_checks.json --checkpoint eval/runs/checks_qwen-qwen3.8-27b.jsonl --no-save
+```
+
+## ViDoRe V3 on Kaggle
+
+`kaggle/vidore_v3.ipynb` measures retrieval on a public benchmark: two ViDoRe V3 subsets, `computer_science` (1,360 pages) and `finance_en` (2,942 pages), English questions, BM25 against Jina v4 with one vector and with MaxSim. That is too many pages for the free Jina key, so it runs the open-weight model on Kaggle's free GPU.
+
+**Status: the GPU part has not been run yet, so there are no results.**
+
+1. On Kaggle, create a notebook and import `vidore_v3.ipynb`. Turn on **GPU T4 x2** and **Internet**.
+2. Upload `reference_vectors.npz` as a dataset and add it to the notebook.
+3. Run all cells. The notebook first embeds pages of our own sample and compares them with the vectors from the Jina API. If they aren't almost identical (cosine above 0.98) it stops, because its results would not describe our system.
+4. Download the results file it writes and put it in `eval/results/`.
+
+`python -m backend.scripts.make_kaggle_reference` rebuilds the reference vectors from the cache.

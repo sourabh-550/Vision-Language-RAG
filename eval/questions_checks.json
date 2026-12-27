@@ -1,0 +1,229 @@
+{
+  "pdfs": {
+    "vision_rag_5_page_test_document.pdf": {
+      "source_url": null,
+      "sha256": "5b73880cf3ccfe3a53c0f765f93a0bc00cfbe27969066664b2c78f4703cfeb7a"
+    },
+    "infosys_q1fy27.pdf": {
+      "source_url": "https://arihantresearch.arihantcapital.com/Mumbai_Research/INFY_Q1FY27_Result%20Update%20.pdf",
+      "sha256": "e828e4856fbfc9500970d53cc942e48b4a2de46623dc688310d0244c9f64dff7"
+    },
+    "attention_paper.pdf": {
+      "source_url": "https://arxiv.org/pdf/1706.03762",
+      "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697"
+    }
+  },
+  "questions": [
+    {
+      "id": "chk-01",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What was Infosys' EBIT margin in Q4FY25?",
+      "type": "chart",
+      "expected_pages": [
+        4
+      ],
+      "expected_answer": "20.95%",
+      "note": "Exhibit 4; eight quarters side by side."
+    },
+    {
+      "id": "chk-02",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What was Infosys' adjusted PAT margin in Q2FY26?",
+      "type": "chart",
+      "expected_pages": [
+        4
+      ],
+      "expected_answer": "16.60%",
+      "note": "Exhibit 4, lower line."
+    },
+    {
+      "id": "chk-03",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What was Infosys' revenue in INR crore in Q2FY26?",
+      "type": "chart",
+      "expected_pages": [
+        4
+      ],
+      "expected_answer": "44,490 crore",
+      "note": "Exhibit 3 bar label."
+    },
+    {
+      "id": "chk-04",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "How many employees did Infosys have in total at the end of Q3FY26?",
+      "type": "table",
+      "expected_pages": [
+        5
+      ],
+      "expected_answer": "337,034",
+      "note": "Exhibit 5, sixth of eight quarter columns."
+    },
+    {
+      "id": "chk-05",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What was Infosys' voluntary attrition in Q4FY25?",
+      "type": "table",
+      "expected_pages": [
+        5
+      ],
+      "expected_answer": "14.10%",
+      "note": "Exhibit 5, third column."
+    },
+    {
+      "id": "chk-06",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What were Infosys' days sales outstanding in Q1FY26?",
+      "type": "table",
+      "expected_pages": [
+        5
+      ],
+      "expected_answer": "70",
+      "note": "Exhibit 5, last row, fourth column."
+    },
+    {
+      "id": "chk-07",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What share of Infosys' revenue came from Europe in Q3FY26?",
+      "type": "table",
+      "expected_pages": [
+        5
+      ],
+      "expected_answer": "32.7%",
+      "note": "Exhibit 5."
+    },
+    {
+      "id": "chk-08",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What was Infosys' tax expense in Q4FY26?",
+      "type": "table",
+      "expected_pages": [
+        2
+      ],
+      "expected_answer": "INR 2,288 Cr",
+      "note": "Exhibit 1, second column."
+    },
+    {
+      "id": "chk-09",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What adjusted EPS does the report forecast for FY28?",
+      "type": "table",
+      "expected_pages": [
+        6
+      ],
+      "expected_answer": "89.5",
+      "note": "Page 6; the same figure is in two tables there."
+    },
+    {
+      "id": "chk-10",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "What was Infosys' EBIT margin in Q1FY24?",
+      "type": "unanswerable",
+      "expected_pages": [],
+      "expected_answer": "",
+      "note": "Hard negative: the margin chart starts at Q2FY25."
+    },
+    {
+      "id": "chk-11",
+      "pdf": "infosys_q1fy27.pdf",
+      "question": "How many employees did Infosys have at the end of Q1FY25?",
+      "type": "unanswerable",
+      "expected_pages": [],
+      "expected_answer": "",
+      "note": "Hard negative: the employee table starts at Q2FY25."
+    },
+    {
+      "id": "chk-12",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "question": "What was SmartRetail's revenue in FY 2023?",
+      "type": "chart",
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_answer": "1,980 crore",
+      "note": "Bar label and two tables."
+    },
+    {
+      "id": "chk-13",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "question": "What is SmartRetail's projected store count for FY 2027?",
+      "type": "table",
+      "expected_pages": [
+        5
+      ],
+      "expected_answer": "210",
+      "note": "Projected Financials, last column."
+    },
+    {
+      "id": "chk-14",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "question": "How many SmartRetail stores are in West India?",
+      "type": "table",
+      "expected_pages": [
+        3
+      ],
+      "expected_answer": "28",
+      "note": "Store Network table, Stores column."
+    },
+    {
+      "id": "chk-15",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "question": "What was SmartRetail's net profit in FY 2022?",
+      "type": "unanswerable",
+      "expected_pages": [],
+      "expected_answer": "",
+      "note": "Hard negative: net profit is given for FY 2023, FY 2024 and the projections only."
+    },
+    {
+      "id": "chk-16",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "question": "What was SmartRetail's store count in FY 2021?",
+      "type": "unanswerable",
+      "expected_pages": [],
+      "expected_answer": "",
+      "note": "Hard negative: store counts are given for FY 2023, FY 2024 and the projections only."
+    },
+    {
+      "id": "chk-17",
+      "pdf": "attention_paper.pdf",
+      "question": "What development BLEU score did the model with only 2 layers get?",
+      "type": "table",
+      "expected_pages": [
+        9
+      ],
+      "expected_answer": "23.7",
+      "note": "Table 3, rows (C), N = 2."
+    },
+    {
+      "id": "chk-18",
+      "pdf": "attention_paper.pdf",
+      "question": "What English-to-French BLEU score is reported for ConvS2S, not the ensemble?",
+      "type": "table",
+      "expected_pages": [
+        8
+      ],
+      "expected_answer": "40.46",
+      "note": "Table 2."
+    },
+    {
+      "id": "chk-19",
+      "pdf": "attention_paper.pdf",
+      "question": "What WSJ 23 F1 score did the 4-layer Transformer get in the semi-supervised setting?",
+      "type": "table",
+      "expected_pages": [
+        10
+      ],
+      "expected_answer": "92.7",
+      "note": "Table 4; 91.3 is the WSJ-only setting."
+    },
+    {
+      "id": "chk-20",
+      "pdf": "attention_paper.pdf",
+      "question": "What BLEU score did the Transformer get on English-to-Chinese translation?",
+      "type": "unanswerable",
+      "expected_pages": [],
+      "expected_answer": "",
+      "note": "Hard negative: only German and French are tested."
+    }
+  ]
+}

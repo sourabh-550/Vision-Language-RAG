@@ -38,7 +38,7 @@ from pathlib import Path
 
 from .ask import check_settings
 from .clip_store import index_clip, rank_clip
-from .config import MissingConfigError, require
+from .config import MissingConfigError, print_utf8, require
 from .doc_store import RENDER_DPI, file_sha256, index_pdf, load_store
 from .embed_images import CLIP_IMAGE_MAX_SIDE, TASK_QUERY as CLIP_TASK_QUERY, clip_stats, embed_text
 from .embed_v4 import MAX_PIXELS, TASK_PAGE, TASK_QUERY, embed_query, stats
@@ -493,6 +493,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--expect-cached", action="store_true", help="exit 1 if any embedding API call was made")
     parser.add_argument("--no-save", action="store_true", help="print the tables but write no results files")
     args = parser.parse_args(argv)
+    print_utf8()
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stderr)
 
     try:

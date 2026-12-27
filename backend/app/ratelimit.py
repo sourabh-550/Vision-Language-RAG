@@ -14,6 +14,7 @@ This code was moved here unchanged from embed_v4.py (First real answer, task
 """
 
 import logging
+import threading
 import time
 from collections import deque
 from typing import Callable
@@ -75,6 +76,7 @@ class RateLimiter:
         self._clock = clock
         self._sleep = sleep
         self._events: deque[tuple[float, int]] = deque()  # (time, tokens), oldest first
+        self._lock = threading.Lock()  # the API server indexes and answers in different threads
 
     def _prune(self, now: float) -> None:
         """Drop calls older than the window."""
@@ -87,14 +89,16 @@ class RateLimiter:
         A call bigger than the whole token budget only waits for an empty window.
         """
         now = self._clock()
-        self._prune(now)
+        with self._lock:
+            self._prune(now)
+            events = list(self._events)
         tokens = min(tokens, self.tpm)
-        count = len(self._events)
-        used = sum(t for _, t in self._events)
+        count = len(events)
+        used = sum(t for _, t in events)
         if count + 1 <= self.rpm and used + tokens <= self.tpm:
             return 0.0
         # Walk forward through the oldest calls until enough of them have expired.
-        for event_time, event_tokens in self._events:
+        for event_time, event_tokens in events:
             count -= 1
             used -= event_tokens
             if count + 1 <= self.rpm and used + tokens <= self.tpm:
@@ -116,7 +120,8 @@ class RateLimiter:
 
     def record(self, tokens: int) -> None:
         """Remember a finished call and the tokens it actually used."""
-        self._events.append((self._clock(), tokens))
+        with self._lock:
+            self._events.append((self._clock(), tokens))
 
 
 # --------------------------------------------------------------------------

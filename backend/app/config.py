@@ -9,6 +9,7 @@ the feature that needs it actually runs (see ``require``).
 """
 
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -69,3 +70,30 @@ def get_int(name: str, default: int) -> int:
             f"{name} must be a whole number.\n"
             f"Please fix it in: {_ENV_PATH}"
         ) from None
+
+
+def get_path(name: str, default: Path) -> Path:
+    """Return setting *name* as a path, or *default* if it is unset.
+
+    ``~`` and environment variables such as ``%LOCALAPPDATA%`` are filled in, so
+    a file can live outside the project folder (e.g. outside OneDrive).
+    """
+    value = os.environ.get(name, "").strip()
+    return Path(os.path.expandvars(os.path.expanduser(value))) if value else default
+
+
+def get_flag(name: str, default: bool) -> bool:
+    """Return setting *name* as on/off (1, true, yes, on = on), or *default* if it is unset."""
+    value = os.environ.get(name, "").strip().lower()
+    return value in ("1", "true", "yes", "on") if value else default
+
+
+def print_utf8() -> None:
+    """Let command-line tools print any character.
+
+    On Windows, output sent to a file or a pipe uses an old code page that has no
+    ">=" sign, rupee sign or curly quotes, and print() would stop the program.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")

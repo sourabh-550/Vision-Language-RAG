@@ -5,9 +5,9 @@ Check that a cited quote really appears on the cited page, using the PDF's
 native (embedded) text layer (First real answer, task 8, parts 2b and 2c).
 
 Image-only rule: this is the ONLY module that reads a PDF's text layer, and
-it is used only AFTER an answer exists, to check its quotes. It never feeds
-search or the model's input. Today only eval_answers.py imports it; milestone
-4 will add the same check to the app. A test scans backend/app/ to keep it so.
+it is used only AFTER an answer exists, to check its quotes and place their
+highlight boxes. It never feeds search or the model's input. eval_answers.py,
+locate.py and verify.py import it; a test scans backend/app/ to keep it so.
 
 Matching rule (both the quote and the page text get the same treatment):
   1. normalize: NFKC (superscript digits become plain digits, as the text
@@ -274,13 +274,14 @@ def _aligned(opcodes, offset: int):
     return mapping
 
 
-def _fuzzy(page: PageText, quote: str, spans) -> tuple[float, float, list[str]]:
+def _fuzzy(page: PageText, quote: str, spans) -> tuple[float, float, list[str], tuple[int, int] | None]:
     """Best fuzzy match of the squashed *quote* in the page.
 
     Returns:
         tuple: (best similarity of any stretch, best similarity of a stretch that
             passes the local check (0.0 if none), the changed tokens of the best
-            failing stretch at or above FUZZY_MIN_RATIO).
+            failing stretch at or above FUZZY_MIN_RATIO, the page span of the
+            best passing stretch, first to last matching character, or None).
     """
     text, n = page.squashed, len(quote)
     gram = 4 if n >= 8 else 2
@@ -292,7 +293,7 @@ def _fuzzy(page: PageText, quote: str, spans) -> tuple[float, float, list[str]]:
             starts.add(max(i - j, 0))
             i = text.find(piece, i + 1)
     lengths = range(max(1, int(n * (1 - WINDOW_SLACK))), int(n * (1 + WINDOW_SLACK)) + 1)
-    best, best_ok, best_bad, changed = 0.0, 0.0, 0.0, []
+    best, best_ok, best_bad, changed, where = 0.0, 0.0, 0.0, [], None
     for start in starts:
         for shift in (-2, -1, 0, 1, 2):
             s = max(start + shift, 0)
@@ -305,9 +306,11 @@ def _fuzzy(page: PageText, quote: str, spans) -> tuple[float, float, list[str]]:
                 bad = _local_problems(page, spans, _aligned(matcher.get_opcodes(), s))
                 if not bad:
                     best_ok = ratio
+                    blocks = [b for b in matcher.get_matching_blocks() if b.size]
+                    where = (s + blocks[0].b, s + blocks[-1].b + blocks[-1].size)
                 elif ratio > best_bad:
                     best_bad, changed = ratio, bad
-    return best, best_ok, changed
+    return best, best_ok, changed, where
 
 
 def _check_piece(page: PageText, piece: str) -> tuple[bool, str | None, float, list[str], list[str]]:
@@ -319,7 +322,7 @@ def _check_piece(page: PageText, piece: str) -> tuple[bool, str | None, float, l
     exact = _exact_problems(page, squashed, spans)
     if exact == [] and not missing:
         return True, "exact", 1.0, missing, []
-    best, best_ok, changed = _fuzzy(page, squashed, spans)
+    best, best_ok, changed, _ = _fuzzy(page, squashed, spans)
     if len(squashed) >= FUZZY_MIN_LEN and best_ok >= FUZZY_MIN_RATIO and not missing:
         return True, "fuzzy", best_ok, missing, []
     if exact:  # an exact occurrence existed, but glued
@@ -343,7 +346,7 @@ def check_quote(page: PageText, quote: str) -> QuoteCheck:
                     page_picture_cover=round(page.picture_cover, 4))
     if not page.has_text:
         return QuoteCheck("no_text_layer", None, 0.0, (), **pictures)
-    pieces = [p for p in _ELLIPSIS.split(_prepare(quote)) if squash(p)]
+    pieces = quote_pieces(quote)
     if not pieces:
         return QuoteCheck("not_found", None, 0.0, (), **pictures)
     results = [_check_piece(page, p) for p in pieces]
@@ -355,6 +358,86 @@ def check_quote(page: PageText, quote: str) -> QuoteCheck:
     changed = tuple(dict.fromkeys(t for r in results for t in r[4]))
     status = "verified" if verified else ("unclear" if page.has_pictures else "not_found")
     return QuoteCheck(status, match, round(min(r[2] for r in results), 4), missing, changed_tokens=changed, **pictures)
+
+
+def quote_pieces(quote: str) -> list[str]:
+    """Split a quote at its "..." into the pieces that are checked one by one (empty pieces dropped)."""
+    return [p for p in _ELLIPSIS.split(_prepare(quote)) if squash(p)]
+
+
+def match_spans(page: PageText, piece: str) -> list[tuple[int, int]]:
+    """Where *piece* stands on the page, as (start, end) spans of the squashed page text.
+
+    Uses the same rules as ``check_quote``: every exact occurrence whose numbers
+    and code words match unglued, or else the best fuzzy stretch. Empty if the
+    piece is not on the page.
+    """
+    quote_tokens = tokens(piece)
+    squashed = "".join(t.squashed for t in quote_tokens)
+    if not squashed:
+        return []
+    spans = _spans(quote_tokens)
+    found = []
+    k = page.squashed.find(squashed)
+    while k != -1:
+        if not _local_problems(page, spans, lambda a, b, k=k: (k + a, k + b)):
+            found.append((k, k + len(squashed)))
+        k = page.squashed.find(squashed, k + 1)
+    if found or len(squashed) < FUZZY_MIN_LEN:
+        return found
+    if any(Decimal(n) not in page.numbers for n in numbers_in(piece)):
+        return []
+    where = _fuzzy(page, squashed, spans)[3]
+    return [where] if where else []
+
+
+# --------------------------------------------------------------------------
+# Words with their places (for highlight boxes and position checks)
+# --------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Word:
+    """One word of the text layer and where it is drawn."""
+
+    text: str
+    box: tuple[float, float, float, float]  # x0, y0, x1, y1 as shares of the displayed page, 0..1
+    line: tuple[int, int]  # (block, line) numbers from PyMuPDF
+
+
+@dataclass(frozen=True)
+class PageWords:
+    """A page's words, plus the same squashed text ``check_quote`` uses, mapped back to the words."""
+
+    words: tuple[Word, ...]
+    page: PageText
+    char_words: tuple[int, ...]  # for each squashed character, the index of its word
+
+
+def page_from_words(words: list[Word], picture_count: int = 0, picture_cover: float = 0.0) -> PageWords:
+    """Build a ``PageWords`` from words in reading order (pure, so tests need no PDF)."""
+    text = " ".join(w.text for w in words)
+    squashed, token_ids, char_words = [], [], []
+    next_id = 0
+    for i, word in enumerate(words):
+        toks = tokens(word.text)
+        # A lone "x" between two numbers is a multiplication sign, which squashing drops.
+        if word.text in ("x", "X", "\u00d7") and 0 < i < len(words) - 1 \
+                and words[i - 1].text[-1:].isdigit() and words[i + 1].text[:1].isdigit():
+            toks = []
+        for token in toks:
+            squashed.append(token.squashed)
+            token_ids += [next_id] * len(token.squashed)
+            char_words += [i] * len(token.squashed)
+            next_id += 1
+    page = PageText(
+        has_text=any(ch.isalnum() for ch in text),
+        squashed="".join(squashed),
+        numbers=frozenset(Decimal(n) for n in numbers_in(text)),
+        picture_count=picture_count,
+        picture_cover=picture_cover,
+        token_ids=tuple(token_ids),
+    )
+    return PageWords(tuple(words), page, tuple(char_words))
 
 
 # --------------------------------------------------------------------------
@@ -400,3 +483,34 @@ def read_page(pdf_path: str | os.PathLike, page: int) -> PageText:
     """
     path = os.fspath(pdf_path)
     return _read_page(path, page, os.stat(path).st_mtime_ns)
+
+
+@lru_cache(maxsize=256)
+def _read_words(pdf_path: str, page: int, mtime_ns: int) -> PageWords:
+    with pymupdf.open(pdf_path) as pdf:
+        if not 1 <= page <= pdf.page_count:
+            raise ValueError(f"Page {page} is out of range (the PDF has {pdf.page_count} pages).")
+        pdf_page = pdf[page - 1]
+        count, cover = picture_coverage(pdf_page)
+        width, height = pdf_page.rect.width, pdf_page.rect.height
+        words = []
+        for x0, y0, x1, y1, text, block, line, _ in pdf_page.get_text("words"):
+            # Text positions ignore the page's rotation; the page image does not.
+            rect = pymupdf.Rect(x0, y0, x1, y1) * pdf_page.rotation_matrix
+            rect.normalize()
+            box = (rect.x0 / width, rect.y0 / height, rect.x1 / width, rect.y1 / height)
+            words.append(Word(text, tuple(min(max(v, 0.0), 1.0) for v in box), (block, line)))
+        return page_from_words(words, count, cover)
+
+
+def read_words(pdf_path: str | os.PathLike, page: int) -> PageWords:
+    """Read one page's words with their positions (1-based *page*), cached per file version.
+
+    Only for checking and highlighting quotes after an answer exists; never for
+    search or model input.
+
+    Raises:
+        ValueError: If *page* is out of range.
+    """
+    path = os.fspath(pdf_path)
+    return _read_words(path, page, os.stat(path).st_mtime_ns)

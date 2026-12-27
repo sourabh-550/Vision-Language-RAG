@@ -75,7 +75,7 @@ from .answer import (
     validate_reply,
 )
 from .ask import REQUIRED_SETTINGS, check_settings
-from .config import MissingConfigError, get_int, require
+from .config import MissingConfigError, get_int, print_utf8, require
 from .doc_store import RENDER_DPI, file_sha256, index_pdf, load_store
 from .embed_v4 import stats as jina_stats
 from .eval_retrieval import git_info
@@ -83,6 +83,7 @@ from .eval_set import DEFAULT_QUESTIONS, EVAL_DIR, PDF_DIRS, QUESTION_TYPES, Eva
 from .quote_check import FUZZY_MIN_LEN, FUZZY_MIN_RATIO, QUOTE_RULE, check_quote, read_page
 from .ratelimit import ApiError, RetriesExhaustedError
 from .search import DEFAULT_CANDIDATES, SearchResult, check_model, search
+from .verify import NOT_IN_DOCUMENT_PATTERNS, says_not_in_document  # noqa: F401 (patterns re-exported)
 
 log = logging.getLogger(__name__)
 
@@ -427,35 +428,6 @@ def judge_answer(expected: str, answer_text: str) -> AutoVerdict:
     if verdict == CORRECT and len(others) > MAX_EXTRA_NUMBERS:
         return AutoVerdict(BORDERLINE, f"{reason}; answer lists {len(others)} other numbers")
     return AutoVerdict(verdict, reason)
-
-
-# A found answer whose own text says the document lacks the information (report-only warning;
-# the real fix is milestone 4's not-found guard). Matched case-insensitively.
-_NEG_VERBS = "state|mention|specify|provide|contain|include|say|give|report|show|list|indicate|disclose|appear"
-_NEG_PARTICIPLES = "stated|mentioned|specified|provided|given|reported|shown|listed|included|disclosed|available"
-NOT_IN_DOCUMENT_PATTERNS = (
-    rf"\b(?:(?:does|do|did) not|doesn't|don't|didn't) (?:{_NEG_VERBS})\b",
-    rf"\b(?:(?:is|are|was|were) not|isn't|aren't) (?:{_NEG_PARTICIPLES})\b",
-    r"\bnot (?:stated|mentioned|specified|provided|given|reported|available|disclosed) in\b",
-    r"\bno (?:information|data|mention|details|figures?) (?:on|about|for|of)\b",
-    r"\b(?:cannot|can't|unable to|not possible to) (?:be )?determined?\b",
-    r"\bnot (?:found|present) in the (?:document|pages|report|text)\b",
-)
-_NOT_IN_DOCUMENT = [re.compile(p, re.IGNORECASE) for p in NOT_IN_DOCUMENT_PATTERNS]
-
-
-def says_not_in_document(answer_text: str) -> str | None:
-    """Return the phrase if *answer_text* says the document doesn't have the information, else None.
-
-    "The document does not state the GPU memory..." -> "does not state".
-    Curly apostrophes count as straight ones.
-    """
-    text = answer_text.replace("\u2019", "'")
-    for pattern in _NOT_IN_DOCUMENT:
-        match = pattern.search(text)
-        if match:
-            return match.group()
-    return None
 
 
 def auto_verdict(expected: str, status: str, found: bool | None, answer_text: str) -> AutoVerdict:
@@ -1367,6 +1339,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--rescore", action="store_true", help="score the saved answers only: no API calls at all")
     parser.add_argument("--no-save", action="store_true", help="print the results but write no results files")
     args = parser.parse_args(argv)
+    print_utf8()
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stderr)
 
     questions_path = Path(args.questions)

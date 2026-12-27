@@ -5,5 +5,7 @@ requests
 faiss-cpu
 numpy
 fastapi
+python-multipart
 uvicorn[standard]
 pytest
+httpx

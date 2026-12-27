@@ -37,6 +37,7 @@ import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Callable
 
 import faiss
 import numpy as np
@@ -407,7 +408,17 @@ def check_pdf(pdf_path: str | os.PathLike, max_pages: int | None = None) -> int:
 # Indexing
 # --------------------------------------------------------------------------
 
-def index_pdf(pdf_path: str | os.PathLike, docs_dir: Path = DOCS_DIR) -> str:
+def staging_dir(doc_id: str, docs_dir: Path = DOCS_DIR) -> Path:
+    """The temporary folder this process builds document *doc_id* in."""
+    return Path(docs_dir) / f"{doc_id}.tmp-{os.getpid()}"
+
+
+def index_pdf(
+    pdf_path: str | os.PathLike,
+    docs_dir: Path = DOCS_DIR,
+    source_name: str | None = None,
+    progress: Callable[[str, int, int], None] | None = None,
+) -> str:
     """Render, embed and store one PDF; return its doc_id.
 
     If the document is already fully indexed with the same model and DPI,
@@ -418,6 +429,10 @@ def index_pdf(pdf_path: str | os.PathLike, docs_dir: Path = DOCS_DIR) -> str:
     Args:
         pdf_path: Path to the PDF.
         docs_dir (Path): Folder holding all documents (default backend/data/docs).
+        source_name (str | None): File name to record in meta.json when it differs
+            from the path (an upload is saved under another name).
+        progress: Called with (stage, pages done, pages in all), where stage is
+            "rendering" or "embedding".
 
     Returns:
         str: The doc_id (first 12 hex characters of the PDF's SHA-256).
@@ -453,10 +468,12 @@ def index_pdf(pdf_path: str | os.PathLike, docs_dir: Path = DOCS_DIR) -> str:
     for stale in docs_dir.glob(f"{doc_id}.tmp-*"):
         shutil.rmtree(stale, ignore_errors=True)
 
-    staging = docs_dir / f"{doc_id}.tmp-{os.getpid()}"
+    staging = staging_dir(doc_id, docs_dir)
     try:
         staging.mkdir(parents=True)
         shutil.copyfile(pdf_path, staging / SOURCE_PDF)
+        if progress is not None:
+            progress("rendering", 0, 0)
         images = convert_pdf_to_images(str(staging / SOURCE_PDF), str(staging / PAGES_DIR), dpi=RENDER_DPI)
         if not images:
             raise StoreError(f"{pdf_path.name} has no pages.")
@@ -465,11 +482,15 @@ def index_pdf(pdf_path: str | os.PathLike, docs_dir: Path = DOCS_DIR) -> str:
                 raise StoreError(f"Renderer returned {Path(path).name} at position {i}; expected page {position_to_page(i)}.")
         log.info("Rendered %d page(s) of %s; embedding…", len(images), pdf_path.name)
 
-        embeddings = embed_pages(images)
+        if progress is None:
+            embeddings = embed_pages(images)
+        else:
+            progress("embedding", 0, len(images))
+            embeddings = embed_pages(images, on_page=lambda done, total: progress("embedding", done, total))
         save_store(staging, embeddings, {
             "doc_id": doc_id,
             "pdf_sha256": sha,
-            "source_file": pdf_path.name,
+            "source_file": source_name or pdf_path.name,
             "model": model,
             "dpi": RENDER_DPI,
         })

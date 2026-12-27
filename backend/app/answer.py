@@ -238,6 +238,10 @@ class AnswerProvider(ABC):
     def model(self) -> str:
         """The model ID this provider calls."""
 
+    def expected_wait(self, question: str, page_count: int) -> float:
+        """Seconds the next call would wait for a rate limit (0.0 when the provider doesn't pace itself)."""
+        return 0.0
+
     @abstractmethod
     def generate(self, question: str, pages: list[tuple[int, Path]], retry_note: str | None = None) -> ProviderReply:
         """Ask the model *question* about *pages* ((page number, image path), in order).
@@ -378,6 +382,11 @@ class GroqProvider(AnswerProvider):
             self._pacer = GroqPacer.from_config()
         return self._pacer
 
+    def expected_wait(self, question: str, page_count: int) -> float:
+        """Seconds until a question about *page_count* pages fits under Groq's per-minute limit."""
+        tokens = page_count * IMAGE_TOKENS + math.ceil((len(SYSTEM_PROMPT) + len(question) + 40) / 4)
+        return self._get_pacer().minute.wait_time(tokens)
+
     def generate(self, question: str, pages: list[tuple[int, Path]], retry_note: str | None = None) -> ProviderReply:
         """Make one paced Groq call and return the raw reply.
 
@@ -420,6 +429,8 @@ class GroqProvider(AnswerProvider):
             raise
         except ApiError as e:
             if e.status == 400 and "json_validate_failed" in e.body:
+                # Keep what the model wrote: it is the only clue to why its JSON was refused.
+                log.warning("Groq refused the model's output: %s", e.body[:2000])
                 pacer.record(input_tokens, input_tokens)
                 return ProviderReply(None, wait_seconds=sum(waits),
                                      rejected="the reply did not match the required JSON schema",
@@ -460,7 +471,8 @@ def get_provider() -> AnswerProvider:
 # Answering
 # --------------------------------------------------------------------------
 
-def answer(question: str, results: list[SearchResult], provider: AnswerProvider | None = None) -> Answer:
+def answer(question: str, results: list[SearchResult], provider: AnswerProvider | None = None,
+           note: str | None = None) -> Answer:
     """Answer *question* from the best search pages, with page citations.
 
     Sends at most MAX_PAGES pages, in search order. The reply is checked with
@@ -472,6 +484,8 @@ def answer(question: str, results: list[SearchResult], provider: AnswerProvider 
         question (str): The user's question.
         results (list[SearchResult]): Pages from ``search()``, best first.
         provider (AnswerProvider | None): Which LLM to ask (default: Groq).
+        note (str | None): Added after the question from the first try on; verify.py
+            uses it to say that an earlier quote was not on its page.
 
     Returns:
         Answer: found, answer, citations, the pages sent, token usage and timing.
@@ -491,7 +505,7 @@ def answer(question: str, results: list[SearchResult], provider: AnswerProvider 
 
     t0 = time.monotonic()
     usage, waited = Usage(), 0.0
-    retry_note, problems, content = None, [], None
+    retry_note, problems, content = note, [], None
     for attempt in (1, 2):
         reply = provider.generate(question, pages, retry_note)
         usage.add(reply.usage)
@@ -510,6 +524,8 @@ def answer(question: str, results: list[SearchResult], provider: AnswerProvider 
             "Your previous reply was rejected because: " + "; ".join(problems) + ". "
             f"Reply again, following the rules. Only cite these pages: {pages_sent}."
         )
+        if note:
+            retry_note = f"{note} {retry_note}"
     else:
         raise AnswerError(
             f"{provider.name} gave an invalid reply twice: {'; '.join(problems)}. "

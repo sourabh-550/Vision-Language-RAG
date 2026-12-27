@@ -300,7 +300,7 @@ def test_read_page_out_of_range(pdf):
 
 TEXT_LAYER_CALLS = {"get_text", "get_textpage", "get_text_words", "get_text_blocks", "search_for", "get_textbox"}
 ALLOWED_TEXT_LAYER = {"quote_check.py"}
-ALLOWED_QUOTE_CHECK_IMPORTERS = {"eval_answers.py"}
+ALLOWED_QUOTE_CHECK_IMPORTERS = {"eval_answers.py", "eval_text_baseline.py", "locate.py", "verify.py"}
 
 
 def _modules():
@@ -318,7 +318,7 @@ def test_only_quote_check_reads_the_text_layer():
     assert not offenders, "Only quote_check.py may read the PDF text layer: " + "; ".join(offenders)
 
 
-def test_only_eval_answers_imports_quote_check():
+def test_only_the_checking_modules_import_quote_check():
     offenders = []
     for path in _modules():
         tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -332,7 +332,27 @@ def test_only_eval_answers_imports_quote_check():
                 continue
             if hits and path.name not in ALLOWED_QUOTE_CHECK_IMPORTERS:
                 offenders.append(path.name)
-    assert not offenders, "Only eval_answers.py may import quote_check: " + ", ".join(offenders)
+    assert not offenders, "These modules may not import quote_check: " + ", ".join(offenders)
+
+
+def test_search_and_model_input_never_reach_the_text_layer():
+    # Follow the imports: nothing that finds pages or builds the model's input may
+    # lead to quote_check.py, not even through another module.
+    imports = {}
+    for path in _modules():
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        names = {(n.module or "").split(".")[-1] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        imports[path.stem] = {n for n in names if (APP_DIR / f"{n}.py").is_file()}
+
+    def reachable(module, seen):
+        for name in imports.get(module, set()) - seen:
+            seen.add(name)
+            reachable(name, seen)
+        return seen
+
+    for module in ("search", "answer", "doc_store", "embed_v4", "embed_images", "clip_store", "pdf_to_image"):
+        assert "quote_check" not in reachable(module, set()), f"{module}.py reaches the text layer"
+    assert "quote_check" in reachable("service", set())  # the scan does follow imports
 
 
 def test_allow_list_scan_sees_the_allowed_module():

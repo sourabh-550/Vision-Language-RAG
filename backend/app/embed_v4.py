@@ -31,6 +31,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
 from PIL import Image
@@ -350,11 +351,13 @@ def embed_page(image_path: str | os.PathLike) -> Embedding:
     )
 
 
-def embed_pages(image_paths: list[str | os.PathLike]) -> list[Embedding]:
+def embed_pages(image_paths: list[str | os.PathLike],
+                on_page: Callable[[int, int], None] | None = None) -> list[Embedding]:
     """Embed many page images in order, logging progress and totals.
 
     Args:
         image_paths: Page image paths.
+        on_page: Called after each page with (pages done, pages in all).
 
     Returns:
         list[Embedding]: One Embedding per path, in the same order.
@@ -366,6 +369,8 @@ def embed_pages(image_paths: list[str | os.PathLike]) -> list[Embedding]:
         results.append(emb)
         log.info("  [%d/%d] %s -> single %s, multi %s", idx, len(image_paths), Path(path).name,
                  emb.single.shape, emb.multi.shape)
+        if on_page is not None:
+            on_page(idx, len(image_paths))
     log.info("Pages done: %d API call(s), %d cache hit(s), %d tokens",
              stats.api_calls - calls0, stats.cache_hits - hits0, stats.tokens - tokens0)
     return results

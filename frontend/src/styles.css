@@ -1,32 +1,47 @@
 /*
  * Tailwind v4 entry: the whole design system lives here (no tailwind.config.js).
- * The look is a proof-reader's desk: a printed page, a yellow marker pen, black ink.
+ * The look is a well-lit desk: white paper, blue pen ink, and one yellow highlighter.
  */
 @import "tailwindcss" source(none);
 @source "../src";
 
 @theme {
-  /* Clearing the defaults means only these colours, radii and this one shadow can be used. */
+  /* Clearing the defaults means only these colours, radii and shadows can be used. */
   --color-*: initial;
-  --color-desk: #dde2e3; /* behind the page image */
-  --color-panel: #f3f5f5;
+  --color-canvas: #eef1f7; /* the desk everything lies on */
+  --color-tint: #dbe4fb; /* stages that hold page images */
   --color-paper: #ffffff;
-  --color-ink: #14181b; /* text, primary buttons */
-  --color-graphite: #586267; /* secondary text */
-  --color-rule: #c5ccce; /* hairlines */
-  --color-marker: #ffdf3d; /* ONLY highlighted evidence and tabs on cited pages */
-  --color-pass: #1d6b47;
-  --color-doubt: #b3261e;
-  --color-look: #8a5a00;
+  --color-ink: #141b33; /* text, and the dark results section */
+  --color-slate: #525c76; /* secondary text */
+  --color-rule: #d3dae8;
+  --color-pen: #2543cf; /* everything you can press */
+  --color-pen-deep: #1a309c;
+  --color-pen-tint: #e8edfd;
+  --color-marker: #ffd93b; /* ONLY evidence, and pages that hold evidence */
+  --color-pass: #12704a;
+  --color-pass-tint: #e3f3ea;
+  --color-doubt: #b92717;
+  --color-doubt-tint: #fdeae7;
+  --color-look: #7d5200;
+  --color-look-tint: #fbf0d9;
 
-  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-sans: "Funnel Sans Variable", system-ui, sans-serif;
+  --font-display: "Funnel Display Variable", system-ui, sans-serif;
 
   --radius-*: initial;
-  --radius-page: 2px; /* pages and clippings */
-  --radius-control: 6px; /* buttons and inputs */
+  --radius-page: 3px; /* pages and clippings stay almost square, like paper */
+  --radius-control: 10px;
+  --radius-panel: 18px;
+  --radius-stage: 28px;
+  --radius-full: 999px;
 
+  /* Three heights above the desk. The shadows are blue, like the ink. */
   --shadow-*: initial;
-  --shadow-page: 0 1px 2px rgb(20 24 27 / 0.18), 0 6px 16px rgb(20 24 27 / 0.14);
+  --shadow-page: 0 1px 2px rgb(20 27 51 / 0.16), 0 8px 20px -6px rgb(20 27 51 / 0.22);
+  --shadow-panel: 0 1px 2px rgb(20 27 51 / 0.06), 0 10px 30px -18px rgb(20 27 51 / 0.28);
+  --shadow-float: 0 2px 6px rgb(20 27 51 / 0.12), 0 24px 48px -16px rgb(20 27 51 / 0.38);
+
+  --ease-glide: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 
 @layer base {
@@ -34,11 +49,22 @@
     border-color: var(--color-rule);
   }
 
+  html {
+    scroll-padding-top: 88px; /* the sticky header */
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
-    background-color: var(--color-panel);
+    background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
   }
 
   button {
@@ -47,22 +73,45 @@
 
   /* One focus style everywhere, so keyboard users always see where they are. */
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 3px solid var(--color-pen);
     outline-offset: 2px;
   }
-}
 
-/* Headings are a little wider and heavier than labels. */
-@utility heading {
-  font-stretch: 112%;
-  font-weight: 650;
-}
-
-/* The app's only motion: the marker is drawn from left to right, like a pen stroke. */
-@utility marker-sweep {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: marker-sweep 350ms ease-out both;
+  /* Reduced motion: every change happens at once, nothing is hidden. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
   }
+}
+
+@utility heading {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.022em;
+}
+
+/* The marker is drawn from left to right, like a pen stroke. */
+@utility marker-sweep {
+  animation: marker-sweep 480ms 260ms var(--ease-glide) both;
+}
+
+/* A band of light that crosses a page while it is being searched or read. */
+@utility scan {
+  animation: scan 1.7s ease-in-out infinite alternate;
+}
+
+/* One entrance, for things that answer the user: a new answer, a warning, a menu. */
+@utility arrive {
+  animation: arrive 420ms var(--ease-glide) both;
+}
+
+@utility spin {
+  animation: spin 900ms linear infinite;
 }
 
 @keyframes marker-sweep {
@@ -71,5 +120,27 @@
   }
   to {
     clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes scan {
+  from {
+    top: -4%;
+  }
+  to {
+    top: 96%;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
   }
 }

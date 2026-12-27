@@ -10,25 +10,26 @@ import {
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-// Archivo, self-hosted, with its width axis so headings can be slightly expanded.
-import fontCss from "@fontsource-variable/archivo/wdth.css?url";
+// Funnel, self-hosted: the display cut for headings and answers, the sans for everything else.
+import displayFont from "@fontsource-variable/funnel-display/index.css?url";
+import sansFont from "@fontsource-variable/funnel-sans/index.css?url";
 import appCss from "../styles.css?url";
 
 const DESCRIPTION = "Ask questions about a PDF and check each answer on the page it came from.";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-panel px-4">
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
       <div className="max-w-md text-center">
         <h1 className="heading text-7xl text-ink">404</h1>
         <h2 className="heading mt-4 text-xl text-ink">Page not found</h2>
-        <p className="mt-2 text-sm text-graphite">
+        <p className="mt-2 text-sm text-slate">
           The page you're looking for doesn't exist or has been moved.
         </p>
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-control bg-ink px-4 py-2 text-sm font-semibold text-paper hover:bg-graphite"
+            className="inline-flex items-center justify-center rounded-control bg-pen px-4 py-2 font-semibold text-paper hover:bg-pen-deep"
           >
             Go home
           </Link>
@@ -43,10 +44,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-panel px-4">
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
       <div className="max-w-md text-center">
         <h1 className="heading text-xl text-ink">This page didn't load</h1>
-        <p className="mt-2 text-sm text-graphite">
+        <p className="mt-2 text-sm text-slate">
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -55,13 +56,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-control bg-ink px-4 py-2 text-sm font-semibold text-paper hover:bg-graphite"
+            className="inline-flex items-center justify-center rounded-control bg-pen px-4 py-2 font-semibold text-paper hover:bg-pen-deep"
           >
             Try again
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-control border border-ink px-4 py-2 text-sm font-semibold text-ink hover:bg-desk"
+            className="inline-flex items-center justify-center rounded-control border border-rule bg-paper px-4 py-2 font-semibold text-ink hover:border-slate"
           >
             Go home
           </a>
@@ -85,7 +86,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary" },
     ],
     links: [
-      { rel: "stylesheet", href: fontCss },
+      { rel: "stylesheet", href: displayFont },
+      { rel: "stylesheet", href: sansFont },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],

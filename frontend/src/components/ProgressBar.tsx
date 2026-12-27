@@ -1,14 +1,11 @@
-/** A thin ink line that fills from the left while pages are being read. */
-export function ProgressBar({
-  done,
-  total,
-  label,
-}: {
+interface Props {
   done: number;
   total: number;
   label: string;
-}) {
-  const share = total > 0 ? (done / total) * 100 : 0;
+}
+
+/** Fills from the left while pages are being read. */
+export function ProgressBar({ done, total, label }: Props) {
   return (
     <span
       role="progressbar"
@@ -16,9 +13,12 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={done}
-      className="mt-1 block h-0.5 w-full bg-rule"
+      className="block h-1.5 w-full overflow-hidden rounded-full bg-pen-tint"
     >
-      <span className="block h-full bg-ink" style={{ width: `${share}%` }} />
+      <span
+        className="block h-full rounded-full bg-pen transition-[width] duration-500 ease-glide"
+        style={{ width: `${total > 0 ? (done / total) * 100 : 0}%` }}
+      />
     </span>
   );
 }

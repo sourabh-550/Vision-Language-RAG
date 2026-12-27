@@ -17,7 +17,8 @@
     "rolldown": "1.2.1"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^6.0.0",
+    "@fontsource-variable/funnel-display": "^6.0.0",
+    "@fontsource-variable/funnel-sans": "^6.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.101.1",
     "@tanstack/react-router": "1.170.42",

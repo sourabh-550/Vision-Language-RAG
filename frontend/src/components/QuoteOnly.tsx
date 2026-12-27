@@ -12,10 +12,12 @@ interface Props {
 /** A citation whose words could not be located on the page, so there is nothing to cut out. */
 export function QuoteOnly({ citation, reason, onOpen }: Props) {
   return (
-    <div className="mt-3 text-sm">
-      <p>“{citation.quote}”</p>
-      {reason && <p className="mt-1 text-graphite">{reason}</p>}
-      <Button look="outline" className="mt-2" onClick={onOpen}>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-control border border-rule py-2 pr-2 pl-3">
+      <p className="min-w-0 text-[15px]">
+        The model quoted “{citation.quote}”
+        {reason && <span className="block text-sm text-slate">{reason}</span>}
+      </p>
+      <Button look="outline" className="text-sm" onClick={onOpen}>
         Open page {citation.page}
       </Button>
     </div>

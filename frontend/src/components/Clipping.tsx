@@ -20,16 +20,19 @@ interface Props {
  * The proof: a strip cut out of the real page image around the cited words.
  * No canvas is needed. The frame has the shape of the region and hides what overflows;
  * inside it the whole page is scaled up and shifted until the region fills the frame.
- * Its line is an outline, not a border: a border takes 2px off the height and squashes the page.
  */
 export function Clipping({ docId, citation, reason, onOpen }: Props) {
   const [pageAspect, setPageAspect] = useState(A4_ASPECT);
   const region = clipRegion(citation.boxes);
 
   return (
-    <button type="button" onClick={onOpen} className="mt-3 block w-full rounded-page text-left">
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group block w-full rounded-control border border-rule bg-paper p-1.5 text-left transition-[border-color,box-shadow] duration-150 hover:border-pen hover:shadow-page"
+    >
       <span
-        className="relative isolate block overflow-hidden rounded-page bg-paper outline-1 -outline-offset-1 outline-rule"
+        className="relative isolate block overflow-hidden rounded-page bg-paper"
         style={{ aspectRatio: (region.width * pageAspect) / region.height }}
       >
         <span
@@ -52,9 +55,9 @@ export function Clipping({ docId, citation, reason, onOpen }: Props) {
           <Highlights boxes={citation.boxes} />
         </span>
       </span>
-      <span className="mt-1 block text-xs text-graphite">
-        Page {citation.page}
-        {reason && <span className="text-doubt">. {reason}</span>}
+      <span className="mt-1.5 block px-1 text-sm text-slate group-hover:text-pen">
+        Page {citation.page}, show it close up
+        {reason && <span className="block text-doubt">{reason}</span>}
       </span>
     </button>
   );

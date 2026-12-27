@@ -12,7 +12,7 @@ interface Props {
 /** A small picture of a page. Until the server has rendered it, an empty sheet is shown. */
 export function PageImage({ docId, page, alt, className = "" }: Props) {
   const [missing, setMissing] = useState(false);
-  const sheet = `block aspect-[1241/1754] rounded-page border border-rule bg-paper ${className}`;
+  const sheet = `block aspect-[1241/1754] rounded-page bg-paper ${className}`;
 
   if (missing) return <span role="img" aria-label={alt} className={sheet} />;
   return (
@@ -20,6 +20,7 @@ export function PageImage({ docId, page, alt, className = "" }: Props) {
       src={pageImageUrl(docId, page, 240)}
       alt={alt}
       loading="lazy"
+      draggable={false}
       className={sheet}
       onError={() => setMissing(true)}
     />

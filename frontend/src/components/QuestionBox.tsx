@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "./Button";
+import { Glyph } from "./Glyph";
 
 const MAX_LENGTH = 500;
-/** Five lines of 22px plus the padding and border; after that the box scrolls. */
-const MAX_HEIGHT = 128;
+/** Five lines of 24px plus the padding; after that the box scrolls. */
+const MAX_HEIGHT = 140;
 
 /** Where questions are typed. It is never blocked: several questions may wait in line. */
 export function QuestionBox({ onAsk }: { onAsk: (question: string) => void }) {
@@ -16,7 +17,7 @@ export function QuestionBox({ onAsk }: { onAsk: (question: string) => void }) {
     const element = box.current;
     if (!element) return;
     element.style.height = "auto";
-    element.style.height = `${Math.min(element.scrollHeight + 2, MAX_HEIGHT)}px`;
+    element.style.height = `${Math.min(element.scrollHeight, MAX_HEIGHT)}px`;
   }, [text]);
 
   function send() {
@@ -28,7 +29,7 @@ export function QuestionBox({ onAsk }: { onAsk: (question: string) => void }) {
 
   return (
     <form
-      className="flex items-end gap-2 border-t border-rule bg-panel p-3"
+      className="flex items-end gap-2 rounded-panel border border-rule bg-paper p-2 shadow-page transition-[border-color] duration-150 focus-within:border-pen"
       onSubmit={(event) => {
         event.preventDefault();
         send();
@@ -46,6 +47,7 @@ export function QuestionBox({ onAsk }: { onAsk: (question: string) => void }) {
         placeholder="Ask about this document"
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
+          if (event.key === "Escape") event.currentTarget.blur();
           // Enter sends, Shift+Enter makes a new line. Enter while composing
           // (for example Japanese input) only confirms the word.
           if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -53,9 +55,12 @@ export function QuestionBox({ onAsk }: { onAsk: (question: string) => void }) {
             send();
           }
         }}
-        className="min-w-0 flex-1 resize-none rounded-control border border-graphite bg-paper px-3 py-[6px] leading-[22px] placeholder:text-graphite"
+        className="min-w-0 flex-1 resize-none bg-transparent px-2.5 py-2 text-base leading-6 placeholder:text-slate focus-visible:outline-none"
       />
-      <Button type="submit">Ask</Button>
+      <Button type="submit" disabled={!text.trim()}>
+        Ask
+        <Glyph name="up" />
+      </Button>
     </form>
   );
 }

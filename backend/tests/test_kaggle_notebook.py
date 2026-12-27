@@ -99,3 +99,36 @@ def test_the_last_steps_run_on_a_tiny_benchmark(nb, tmp_path, capsys):
     assert saved["overall"]["v4 + maxsim"]["ndcg@10"] == pytest.approx(1.0)
     assert saved["overall"]["bm25"]["hit@3"] == 1.0
     assert "| Table | 12 |" in (tmp_path / "vidore_v3_results.md").read_text()
+
+
+@pytest.mark.parametrize("free_gb, loads", [(15.6, True), (0.003, False)])
+def test_model_cell_run_again_removes_the_old_copy_first(free_gb, loads):
+    """Two copies don't fit on the GPU, so a second run must drop the first or say what to do."""
+    events = []
+
+    class Model:
+        processor = "new processor"
+
+        def to(self, device):
+            return self
+
+        def eval(self):
+            return self
+
+    def load(*args, **kwargs):
+        assert "model" not in space, "the old copy was still there"
+        events.append("load")
+        return Model()
+
+    cuda = SimpleNamespace(empty_cache=lambda: events.append("empty"), memory_allocated=lambda: 7.9e9,
+                           mem_get_info=lambda: (free_gb * 1e9, 15.6e9))
+    space = {"torch": SimpleNamespace(cuda=cuda, float16="f16"), "MODEL": "m", "REVISION": "r",
+             "AutoModel": SimpleNamespace(from_pretrained=load), "model": "old copy", "processor": "old"}
+    code = cell_with("AutoModel.from_pretrained").replace("from transformers import AutoModel", "")
+    if loads:
+        exec(code, space)
+        assert events == ["empty", "load"] and space["processor"] == "new processor"
+    else:
+        with pytest.raises(AssertionError, match="Restart & clear"):
+            exec(code, space)
+        assert "load" not in events

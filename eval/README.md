@@ -223,6 +223,10 @@ This is a baseline for the report only. The app never searches text. "BM25, scan
 - Keyword search has nothing to search on a scan and is shown as chance. OCR followed by keyword search was not measured.
 - Only the page search is measured, not the answers.
 
+## Sharper pages (`results/dpi_*`)
+
+`python -m backend.app.eval_dpi` renders the pages at 300 DPI instead of the app's 150 and repeats the page search (Jina only, about 418,000 tokens the first time, then cached). It does not measure the answers.
+
 ## Asking again after an invented quote (`results/retry_*`)
 
 `python -m backend.app.eval_retry [--dry-run]` asks the model a second time for every saved answer whose quote is not on its page, with the same note the app would send, and compares both answers. The second answers are kept in `runs/retry_*.jsonl`. About 6,500 Groq tokens per question.
@@ -253,11 +257,13 @@ python -m backend.app.eval_answers --questions eval/questions_checks.json --chec
 
 `kaggle/vidore_v3.ipynb` measures retrieval on a public benchmark: two ViDoRe V3 subsets, `computer_science` (1,360 pages) and `finance_en` (2,942 pages), English questions, BM25 against Jina v4 with one vector and with MaxSim. That is too many pages for the free Jina key, so it runs the open-weight model on Kaggle's free GPU.
 
-**Status: the GPU part has not been run yet, so there are no results.**
+**Status: `computer_science` is running on Kaggle (started 27 December 2026). There are no results yet.**
 
 1. On Kaggle, create a notebook and import `vidore_v3.ipynb`. Turn on **GPU T4 x2** and **Internet**.
 2. Upload `reference_vectors.npz` as a dataset and add it to the notebook.
-3. Run the cells one by one until step 5 prints the time left, then use *Save Version* → *Save & Run All (Commit)*: it runs in the background, while an open notebook is stopped when left idle. The notebook first embeds pages of our own sample and compares them with the vectors from the Jina API. If they aren't almost identical (cosine above 0.98) it stops, because its results would not describe our system.
-4. Download the results file it writes and put it in `eval/results/`.
+3. Run the cells one by one, each only once, until step 5 prints the time left, then use *Save Version* → *Save & Run All (Commit)*: it runs in the background, while an open notebook is stopped when left idle. The notebook first embeds pages of our own sample and compares them with the vectors from the Jina API. If they aren't almost identical (cosine above 0.98) it stops, because its results would not describe our system.
+4. Download `vidore_v3_results.json` and `.md` and put them in `eval/results/`.
+
+Run one subset at a time (`SUBSETS` in the settings cell): the results are saved only at the end, so an error late in a long run loses everything. Rename the files after the subset, for example `vidore_v3_computer_science.json`, because every run uses the same names. On a T4 the first pages took about 6.3 seconds each: roughly 2.5 hours for `computer_science` and 5 for `finance_en`.
 
 `python -m backend.scripts.make_kaggle_reference` rebuilds the reference vectors from the cache.

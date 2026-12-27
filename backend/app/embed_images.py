@@ -3,8 +3,7 @@ embed_images.py
 ---------------
 jina-clip-v2 client: the evaluation baseline (one 1024-dim vector per page or
 question). Upgraded in First real answer, task 8 (part 2a) to follow the same
-rules as embed_v4.py; ``embed_image`` and ``embed_page_images`` keep their old
-signatures so vector_store.py still works.
+rules as embed_v4.py. clip_store.py builds the baseline's search index.
 
 Facts measured by backend/scripts/probe_clip_v2.py (2026-10-08):
   * Images are cut into 512x512 tiles and cost 4,000 tokens per tile (a
@@ -169,7 +168,7 @@ def embed_text(text: str) -> np.ndarray:
 
 
 def embed_image(image_path: str) -> list[float]:
-    """Embed a single image file into a vector (old interface, kept for vector_store.py).
+    """Embed a single image file into a vector (as a plain list, for the smoke run below).
 
     Args:
         image_path (str): Path to the image file (PNG/JPEG).

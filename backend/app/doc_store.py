@@ -24,7 +24,7 @@ A folder is built under a temporary name and only renamed to ``<doc_id>``
 once it is complete and has passed the same checks ``load_store`` runs, so a
 crash never leaves a half-built ``<doc_id>`` folder behind.
 
-The jina-clip-v2 baseline store lives in vector_store.py and is not touched here.
+The jina-clip-v2 baseline store lives in clip_store.py and is not touched here.
 """
 
 import hashlib

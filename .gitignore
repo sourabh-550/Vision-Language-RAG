@@ -40,6 +40,9 @@ PROGRESS.md
 UPDATE.md
 EXPLAIN.md
 
+# Project report: holds names and roll numbers, and this repo is public
+docs/report/
+
 # Editor
 .vscode/
 .idea/

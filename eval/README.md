@@ -214,6 +214,19 @@ Results are written only when every selected question has a saved answer.
 
 This is a baseline for the report only. The app never searches text. "BM25, scanned copy" is the same document without a text layer: there is nothing to search, so it is scored as a random page order.
 
+## Scan-like pages (`results/scans_*`)
+
+`python -m backend.app.eval_scans [--no-save]` makes every page image look like an office scan and repeats the page search with all answerable questions from both question files. It uses Jina only (about 418,000 tokens the first time, then cached).
+
+- The scan settings (tilt, blur, noise, light, JPEG quality) are in `SCAN` and in each results file. They were chosen before the first run.
+- These are simulated scans. Real ones also have stains, folds, shadows and handwriting.
+- Keyword search has nothing to search on a scan and is shown as chance. OCR followed by keyword search was not measured.
+- Only the page search is measured, not the answers.
+
+## Asking again after an invented quote (`results/retry_*`)
+
+`python -m backend.app.eval_retry [--dry-run]` asks the model a second time for every saved answer whose quote is not on its page, with the same note the app would send, and compares both answers. The second answers are kept in `runs/retry_*.jsonl`. About 6,500 Groq tokens per question.
+
 ## The app's checks
 
 `python -m backend.app.eval_checks [--no-save]` runs the app's checks on answers that are already saved, so it costs nothing. For each version of the checks it reports:
@@ -244,7 +257,7 @@ python -m backend.app.eval_answers --questions eval/questions_checks.json --chec
 
 1. On Kaggle, create a notebook and import `vidore_v3.ipynb`. Turn on **GPU T4 x2** and **Internet**.
 2. Upload `reference_vectors.npz` as a dataset and add it to the notebook.
-3. Run all cells. The notebook first embeds pages of our own sample and compares them with the vectors from the Jina API. If they aren't almost identical (cosine above 0.98) it stops, because its results would not describe our system.
+3. Run the cells one by one until step 5 prints the time left, then use *Save Version* → *Save & Run All (Commit)*: it runs in the background, while an open notebook is stopped when left idle. The notebook first embeds pages of our own sample and compares them with the vectors from the Jina API. If they aren't almost identical (cosine above 0.98) it stops, because its results would not describe our system.
 4. Download the results file it writes and put it in `eval/results/`.
 
 `python -m backend.scripts.make_kaggle_reference` rebuilds the reference vectors from the cache.

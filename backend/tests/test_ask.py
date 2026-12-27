@@ -255,7 +255,8 @@ def test_json_output_shape(fake, pdf, capsys):
     assert err == ""  # no progress lines in --json mode
     result = json.loads(out)  # stdout holds only the JSON
 
-    assert set(result) == {"pdf", "doc_id", "page_count", "question", "top_k", "rerank", "search", "answer", "timing"}
+    assert set(result) == {"pdf", "doc_id", "page_count", "question", "top_k", "rerank", "search", "answer", "checked",
+                           "timing"}
     assert (result["pdf"], result["doc_id"], result["page_count"]) == (str(pdf), DOC_ID, 5)
     assert (result["question"], result["top_k"], result["rerank"]) == (QUESTION, 3, True)
 
@@ -271,6 +272,9 @@ def test_json_output_shape(fake, pdf, capsys):
     assert a["citations"] == [{"page": 2, "quote": "1450"}]
     assert a["usage"] == {"prompt_tokens": 5_500, "completion_tokens": 12, "total_tokens": 5_512}
 
+    assert result["checked"]["verdict"] == "look"  # a blank page has no text layer
+    assert set(result["checked"]) == {"found", "answer", "verdict", "citations", "note"}
+
     assert set(result["timing"]) == {"index", "search", "answer", "total"}
     assert all(isinstance(v, float) and v >= 0 for v in result["timing"].values())
 
@@ -282,11 +286,22 @@ def test_human_output(fake, pdf, capsys):
     assert f"Question : {QUESTION}" in out
     assert "Answer   : 1,450 crore" in out
     assert 'Cited    : page 2: "1450"' in out
+    assert "Check    : can't be checked automatically\n         : Page 2 is a scan" in out
     assert "Sent     : pages 2, 1, 5 (v4 + MaxSim)" in out
     assert "Time     : " in out and "rate-limit wait" in out
     assert "Tokens   : Groq 5,512 (1 attempt) | Jina 0 tokens (question cached)" in out
     assert "maxsim" not in out  # no score table without --show-scores
     assert "Indexing report.pdf (5 pages" in err and "Asking test-groq_vlm_model" in err
+
+
+def test_an_invented_quote_is_reported(fake, tmp_path, capsys):
+    path = tmp_path / "text.pdf"
+    with pymupdf.open() as document:
+        for _ in range(5):
+            document.new_page().insert_text((72, 72), "Revenue by year is shown in the table below.")
+        document.save(path)
+    assert ask.main(["--pdf", str(path), QUESTION]) == 0
+    assert "Check    : DOUBTFUL, look at the page\n         : This quote is not on page 2" in capsys.readouterr().out
 
 
 def test_human_output_with_scores_and_no_rerank(fake, pdf, capsys):

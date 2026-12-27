@@ -3,7 +3,7 @@ ask.py
 ------
 Ask questions about one PDF from the command line (First real answer, task 7).
 
-  check_pdf -> index_pdf (instant if already indexed) -> search -> answer -> print
+  check_pdf -> index_pdf (instant if already indexed) -> search -> answer -> check -> print
 
 Run from the repo root:
 
@@ -35,6 +35,7 @@ from .doc_store import PdfError, check_pdf, index_pdf
 from .embed_v4 import stats
 from .ratelimit import ApiError, RetriesExhaustedError
 from .search import DEFAULT_TOP_K, SearchResult, search
+from .verify import CONFIRMED, DOUBTFUL, LOOK, NOT_FOUND, PARTLY, CheckedAnswer, check_answer
 
 # Everything a run can need: Jina for the pages and the question, Groq for the answer.
 REQUIRED_SETTINGS = (
@@ -46,6 +47,15 @@ REQUIRED_SETTINGS = (
     "GROQ_VLM_MODEL",
 )
 EXIT_WORDS = {"exit", "quit"}
+
+# What each verdict of verify.py means, in one line.
+VERDICT_TEXT = {
+    CONFIRMED: "passed: every quote is on its page",
+    PARTLY: "partly passed",
+    LOOK: "can't be checked automatically",
+    DOUBTFUL: "DOUBTFUL, look at the page",
+    NOT_FOUND: "the model said the document doesn't state it",
+}
 
 
 @dataclass
@@ -65,6 +75,7 @@ class Outcome:
     question: str
     results: list[SearchResult]  # the search pages, best first
     answer: Answer
+    checked: CheckedAnswer  # the same answer after the checks of verify.py
     search_seconds: float
     answer_seconds: float
     jina_calls: int  # Jina API calls made for this question (0 when the question was cached)
@@ -195,6 +206,7 @@ def ask_one(doc: Document, question: str, top_k: int, rerank: bool, quiet: bool)
         question=question,
         results=results,
         answer=reply,
+        checked=check_answer(question, reply, doc.path),
         search_seconds=search_seconds,
         answer_seconds=time.monotonic() - t0,
         jina_calls=stats.api_calls - calls0,
@@ -243,6 +255,8 @@ def format_outcome(outcome: Outcome, rerank: bool, show_scores: bool, index_seco
         lines.append(f"Answer   : {a.answer}")
         for i, c in enumerate(a.citations):
             lines.append(f"{'Cited' if i == 0 else '':<9}: page {c.page}: \"{c.quote}\"")
+        lines.append(f"Check    : {VERDICT_TEXT[outcome.checked.verdict]}")
+        lines += [f"         : {c.reason}" for c in outcome.checked.citations if c.reason]
     else:
         lines.append(f"Answer   : Not found in the pages searched ({', '.join(map(str, a.pages_sent))}).")
     method = "v4 + MaxSim" if rerank else "v4 single, no rerank"
@@ -279,6 +293,7 @@ def to_json(doc: Document, outcome: Outcome, top_k: int, rerank: bool, total_sec
         "rerank": rerank,
         "search": [search_result_dict(r) for r in outcome.results],
         "answer": dataclasses.asdict(outcome.answer),
+        "checked": dataclasses.asdict(outcome.checked),
         "timing": {
             "index": round(doc.index_seconds, 3),
             "search": round(outcome.search_seconds, 3),

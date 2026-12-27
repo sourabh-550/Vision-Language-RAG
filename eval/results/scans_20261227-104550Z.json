@@ -1,0 +1,1976 @@
+{
+  "kind": "scans",
+  "created_utc": "2026-12-27T10:45:50+00:00",
+  "git": {
+    "commit": "99c924f",
+    "dirty": true,
+    "dirty_paths": [
+      "backend/app/ask.py",
+      "backend/app/eval_retry.py",
+      "backend/app/eval_scans.py",
+      "backend/scripts/probe_boxes.py",
+      "backend/tests/test_ask.py",
+      "backend/tests/test_eval_retry.py",
+      "backend/tests/test_eval_scans.py",
+      "eval/runs/checks_qwen-qwen3.8-27b.jsonl"
+    ]
+  },
+  "questions_sha256": {
+    "questions.json": "776135d2a800afe7abf93b449d16091b39238c369179dccf4a0cba29363e5664",
+    "questions_checks.json": "367a9257f5147fa59841b5e159ad2195aa51f9126b262de3a8bb4e41a483484f"
+  },
+  "model": "jina-embeddings-v4",
+  "scan_settings": {
+    "tilt_degrees": 1.5,
+    "blur_radius_px": 1.2,
+    "noise_sigma": 12,
+    "darkest_corner": 0.8,
+    "jpeg_quality": 35
+  },
+  "summary": {
+    "overall": {
+      "all": {
+        "n": 33,
+        "methods": {
+          "clean": {
+            "hit@1": 0.8484848484848485,
+            "hit@3": 1.0,
+            "mrr": 0.9242424242424242
+          },
+          "scan": {
+            "hit@1": 0.8787878787878788,
+            "hit@3": 1.0,
+            "mrr": 0.9292929292929293
+          }
+        },
+        "chance": {
+          "hit@1": 0.1590909090909091,
+          "hit@3": 0.43679653679653674,
+          "mrr": 0.36890441088493037
+        }
+      }
+    },
+    "by_questions_file": {
+      "questions.json": {
+        "n": 18,
+        "methods": {
+          "clean": {
+            "hit@1": 0.8333333333333334,
+            "hit@3": 1.0,
+            "mrr": 0.9166666666666666
+          },
+          "scan": {
+            "hit@1": 0.8333333333333334,
+            "hit@3": 1.0,
+            "mrr": 0.8981481481481483
+          }
+        },
+        "chance": {
+          "hit@1": 0.1736111111111111,
+          "hit@3": 0.46329365079365076,
+          "mrr": 0.383200581935701
+        }
+      },
+      "questions_checks.json": {
+        "n": 15,
+        "methods": {
+          "clean": {
+            "hit@1": 0.8666666666666667,
+            "hit@3": 1.0,
+            "mrr": 0.9333333333333333
+          },
+          "scan": {
+            "hit@1": 0.9333333333333333,
+            "hit@3": 1.0,
+            "mrr": 0.9666666666666667
+          }
+        },
+        "chance": {
+          "hit@1": 0.14166666666666666,
+          "hit@3": 0.405,
+          "mrr": 0.35174900562400563
+        }
+      }
+    },
+    "by_pdf": {
+      "attention_paper.pdf": {
+        "n": 9,
+        "methods": {
+          "clean": {
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "mrr": 1.0
+          },
+          "scan": {
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "chance": {
+          "hit@1": 0.06666666666666665,
+          "hit@3": 0.19999999999999996,
+          "mrr": 0.22121526621526624
+        }
+      },
+      "infosys_q1fy27.pdf": {
+        "n": 18,
+        "methods": {
+          "clean": {
+            "hit@1": 0.8333333333333334,
+            "hit@3": 1.0,
+            "mrr": 0.9166666666666666
+          },
+          "scan": {
+            "hit@1": 0.8888888888888888,
+            "hit@3": 1.0,
+            "mrr": 0.9444444444444444
+          }
+        },
+        "chance": {
+          "hit@1": 0.18055555555555555,
+          "hit@3": 0.4841269841269841,
+          "mrr": 0.4032171201814059
+        }
+      },
+      "vision_rag_5_page_test_document.pdf": {
+        "n": 6,
+        "methods": {
+          "clean": {
+            "hit@1": 0.6666666666666666,
+            "hit@3": 1.0,
+            "mrr": 0.8333333333333334
+          },
+          "scan": {
+            "hit@1": 0.6666666666666666,
+            "hit@3": 1.0,
+            "mrr": 0.7777777777777778
+          }
+        },
+        "chance": {
+          "hit@1": 0.2333333333333333,
+          "hit@3": 0.65,
+          "mrr": 0.4875
+        }
+      }
+    },
+    "by_type": {
+      "chart": {
+        "n": 9,
+        "methods": {
+          "clean": {
+            "hit@1": 0.6666666666666666,
+            "hit@3": 1.0,
+            "mrr": 0.8333333333333334
+          },
+          "scan": {
+            "hit@1": 0.6666666666666666,
+            "hit@3": 1.0,
+            "mrr": 0.7962962962962963
+          }
+        },
+        "chance": {
+          "hit@1": 0.15925925925925924,
+          "hit@3": 0.4444444444444444,
+          "mrr": 0.3729287893176782
+        }
+      },
+      "table": {
+        "n": 17,
+        "methods": {
+          "clean": {
+            "hit@1": 0.8823529411764706,
+            "hit@3": 1.0,
+            "mrr": 0.9411764705882353
+          },
+          "scan": {
+            "hit@1": 0.9411764705882353,
+            "hit@3": 1.0,
+            "mrr": 0.9705882352941176
+          }
+        },
+        "chance": {
+          "hit@1": 0.14313725490196078,
+          "hit@3": 0.40525210084033614,
+          "mrr": 0.3502321311197361
+        }
+      },
+      "text": {
+        "n": 7,
+        "methods": {
+          "clean": {
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "mrr": 1.0
+          },
+          "scan": {
+            "hit@1": 1.0,
+            "hit@3": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "chance": {
+          "hit@1": 0.1976190476190476,
+          "hit@3": 0.5035714285714284,
+          "mrr": 0.40907717518686904
+        }
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "sample-01",
+      "questions_file": "questions.json",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "type": "table",
+      "question": "How many employees work in South India?",
+      "expected_pages": [
+        3
+      ],
+      "page_count": 5,
+      "methods": {
+        "clean": {
+          "ranking": [
+            3,
+            1,
+            5,
+            2,
+            4
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            3,
+            1,
+            2,
+            5,
+            4
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.19999999999999996,
+        "hit@3": 0.6,
+        "mrr": 0.45666666666666667
+      }
+    },
+    {
+      "id": "sample-02",
+      "questions_file": "questions.json",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "type": "chart",
+      "question": "What was SmartRetail's revenue in FY 2021?",
+      "expected_pages": [
+        2
+      ],
+      "page_count": 5,
+      "methods": {
+        "clean": {
+          "ranking": [
+            1,
+            2,
+            5,
+            4,
+            3
+          ],
+          "first_hit_rank": 2,
+          "hit@1": false,
+          "hit@3": true,
+          "rr": 0.5
+        },
+        "scan": {
+          "ranking": [
+            1,
+            5,
+            2,
+            4,
+            3
+          ],
+          "first_hit_rank": 3,
+          "hit@1": false,
+          "hit@3": true,
+          "rr": 0.3333333333333333
+        }
+      },
+      "chance": {
+        "hit@1": 0.19999999999999996,
+        "hit@3": 0.6,
+        "mrr": 0.45666666666666667
+      }
+    },
+    {
+      "id": "infy-01",
+      "questions_file": "questions.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "table",
+      "question": "What was Infosys' Q1FY27 revenue in USD?",
+      "expected_pages": [
+        1,
+        2,
+        3
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            4,
+            2,
+            1,
+            3,
+            6,
+            5,
+            7,
+            8
+          ],
+          "first_hit_rank": 2,
+          "hit@1": false,
+          "hit@3": true,
+          "rr": 0.5
+        },
+        "scan": {
+          "ranking": [
+            4,
+            2,
+            1,
+            3,
+            5,
+            6,
+            7,
+            8
+          ],
+          "first_hit_rank": 2,
+          "hit@1": false,
+          "hit@3": true,
+          "rr": 0.5
+        }
+      },
+      "chance": {
+        "hit@1": 0.375,
+        "hit@3": 0.8214285714285714,
+        "mrr": 0.6089285714285714
+      }
+    },
+    {
+      "id": "infy-02",
+      "questions_file": "questions.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "text",
+      "question": "What was the revised FY27 revenue growth guidance?",
+      "expected_pages": [
+        1,
+        3,
+        4
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            3,
+            4,
+            1,
+            6,
+            2,
+            5,
+            8,
+            7
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            3,
+            4,
+            1,
+            6,
+            2,
+            5,
+            8,
+            7
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.375,
+        "hit@3": 0.8214285714285714,
+        "mrr": 0.6089285714285714
+      }
+    },
+    {
+      "id": "infy-03",
+      "questions_file": "questions.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "text",
+      "question": "What percentage of revenue came from AI services?",
+      "expected_pages": [
+        1,
+        3
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            1,
+            3,
+            5,
+            6,
+            4,
+            2,
+            8,
+            7
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            3,
+            1,
+            5,
+            2,
+            4,
+            6,
+            8,
+            7
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.25,
+        "hit@3": 0.6428571428571428,
+        "mrr": 0.49081632653061225
+      }
+    },
+    {
+      "id": "infy-04",
+      "questions_file": "questions.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "table",
+      "question": "What was Infosys' Q1FY27 adjusted PAT?",
+      "expected_pages": [
+        1,
+        2
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            2,
+            6,
+            4,
+            1,
+            5,
+            3,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            2,
+            4,
+            6,
+            1,
+            5,
+            3,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.25,
+        "hit@3": 0.6428571428571428,
+        "mrr": 0.49081632653061225
+      }
+    },
+    {
+      "id": "infy-05",
+      "questions_file": "questions.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "text",
+      "question": "How much was Infosys' Q1FY27 free cash flow?",
+      "expected_pages": [
+        1,
+        3
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            3,
+            6,
+            1,
+            4,
+            2,
+            5,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            3,
+            1,
+            4,
+            2,
+            6,
+            5,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.25,
+        "hit@3": 0.6428571428571428,
+        "mrr": 0.49081632653061225
+      }
+    },
+    {
+      "id": "infy-06",
+      "questions_file": "questions.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "table",
+      "question": "Which business segment had the highest year-on-year revenue growth in Q1FY27?",
+      "expected_pages": [
+        2
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            2,
+            5,
+            3,
+            4,
+            6,
+            1,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            2,
+            5,
+            4,
+            1,
+            3,
+            6,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.125,
+        "hit@3": 0.375,
+        "mrr": 0.3397321428571428
+      }
+    },
+    {
+      "id": "infy-07",
+      "questions_file": "questions.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "text",
+      "question": "What was the total large-deal TCV in Q1FY27?",
+      "expected_pages": [
+        1,
+        3
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            3,
+            1,
+            5,
+            6,
+            2,
+            4,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            3,
+            1,
+            5,
+            6,
+            2,
+            4,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.25,
+        "hit@3": 0.6428571428571428,
+        "mrr": 0.49081632653061225
+      }
+    },
+    {
+      "id": "infy-08",
+      "questions_file": "questions.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "text",
+      "question": "What target price did Arihant Capital give for Infosys?",
+      "expected_pages": [
+        1
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            1,
+            7,
+            8,
+            3,
+            6,
+            4,
+            2,
+            5
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            1,
+            7,
+            8,
+            6,
+            4,
+            2,
+            3,
+            5
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.125,
+        "hit@3": 0.375,
+        "mrr": 0.3397321428571428
+      }
+    },
+    {
+      "id": "sample-04",
+      "questions_file": "questions.json",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "type": "chart",
+      "question": "What was SmartRetail's revenue in FY 2022?",
+      "expected_pages": [
+        2
+      ],
+      "page_count": 5,
+      "methods": {
+        "clean": {
+          "ranking": [
+            1,
+            2,
+            5,
+            4,
+            3
+          ],
+          "first_hit_rank": 2,
+          "hit@1": false,
+          "hit@3": true,
+          "rr": 0.5
+        },
+        "scan": {
+          "ranking": [
+            1,
+            5,
+            2,
+            4,
+            3
+          ],
+          "first_hit_rank": 3,
+          "hit@1": false,
+          "hit@3": true,
+          "rr": 0.3333333333333333
+        }
+      },
+      "chance": {
+        "hit@1": 0.19999999999999996,
+        "hit@3": 0.6,
+        "mrr": 0.45666666666666667
+      }
+    },
+    {
+      "id": "infy-09",
+      "questions_file": "questions.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "chart",
+      "question": "What was Infosys' EBIT margin in Q3FY26?",
+      "expected_pages": [
+        4
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            4,
+            2,
+            6,
+            1,
+            3,
+            5,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            4,
+            1,
+            2,
+            3,
+            6,
+            5,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.125,
+        "hit@3": 0.375,
+        "mrr": 0.3397321428571428
+      }
+    },
+    {
+      "id": "attn-01",
+      "questions_file": "questions.json",
+      "pdf": "attention_paper.pdf",
+      "type": "table",
+      "question": "In the model variation experiments, what development BLEU score did the single-head model get?",
+      "expected_pages": [
+        9
+      ],
+      "page_count": 15,
+      "methods": {
+        "clean": {
+          "ranking": [
+            9,
+            1,
+            8,
+            5,
+            7,
+            6,
+            15,
+            13,
+            2,
+            10,
+            4,
+            3,
+            14,
+            12,
+            11
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            9,
+            8,
+            1,
+            5,
+            6,
+            15,
+            10,
+            13,
+            2,
+            4,
+            14,
+            7,
+            3,
+            11,
+            12
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.06666666666666665,
+        "hit@3": 0.19999999999999996,
+        "mrr": 0.22121526621526624
+      }
+    },
+    {
+      "id": "attn-02",
+      "questions_file": "questions.json",
+      "pdf": "attention_paper.pdf",
+      "type": "table",
+      "question": "What training cost in FLOPs is reported for the base Transformer model?",
+      "expected_pages": [
+        8
+      ],
+      "page_count": 15,
+      "methods": {
+        "clean": {
+          "ranking": [
+            8,
+            1,
+            9,
+            10,
+            5,
+            2,
+            7,
+            3,
+            6,
+            13,
+            11,
+            12,
+            14,
+            15,
+            4
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            8,
+            9,
+            10,
+            2,
+            1,
+            5,
+            7,
+            3,
+            6,
+            15,
+            11,
+            13,
+            12,
+            14,
+            4
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.06666666666666665,
+        "hit@3": 0.19999999999999996,
+        "mrr": 0.22121526621526624
+      }
+    },
+    {
+      "id": "attn-03",
+      "questions_file": "questions.json",
+      "pdf": "attention_paper.pdf",
+      "type": "chart",
+      "question": "In the Scaled Dot-Product Attention diagram, which step is marked as optional?",
+      "expected_pages": [
+        4
+      ],
+      "page_count": 15,
+      "methods": {
+        "clean": {
+          "ranking": [
+            4,
+            5,
+            3,
+            14,
+            15,
+            1,
+            2,
+            13,
+            9,
+            12,
+            6,
+            8,
+            7,
+            10,
+            11
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            4,
+            5,
+            14,
+            3,
+            1,
+            15,
+            2,
+            13,
+            9,
+            12,
+            6,
+            7,
+            11,
+            8,
+            10
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.06666666666666665,
+        "hit@3": 0.19999999999999996,
+        "mrr": 0.22121526621526624
+      }
+    },
+    {
+      "id": "attn-04",
+      "questions_file": "questions.json",
+      "pdf": "attention_paper.pdf",
+      "type": "chart",
+      "question": "In the attention visualization of Figure 3, attention is shown for which word?",
+      "expected_pages": [
+        13
+      ],
+      "page_count": 15,
+      "methods": {
+        "clean": {
+          "ranking": [
+            13,
+            14,
+            15,
+            4,
+            5,
+            9,
+            1,
+            3,
+            7,
+            12,
+            2,
+            11,
+            6,
+            10,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            13,
+            14,
+            15,
+            9,
+            4,
+            5,
+            1,
+            7,
+            3,
+            12,
+            2,
+            6,
+            11,
+            10,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.06666666666666665,
+        "hit@3": 0.19999999999999996,
+        "mrr": 0.22121526621526624
+      }
+    },
+    {
+      "id": "attn-05",
+      "questions_file": "questions.json",
+      "pdf": "attention_paper.pdf",
+      "type": "text",
+      "question": "About how long did one training step take for the base models?",
+      "expected_pages": [
+        7
+      ],
+      "page_count": 15,
+      "methods": {
+        "clean": {
+          "ranking": [
+            7,
+            8,
+            9,
+            1,
+            2,
+            10,
+            6,
+            11,
+            5,
+            12,
+            3,
+            13,
+            4,
+            15,
+            14
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            7,
+            8,
+            9,
+            1,
+            2,
+            10,
+            11,
+            5,
+            6,
+            12,
+            3,
+            13,
+            4,
+            15,
+            14
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.06666666666666665,
+        "hit@3": 0.19999999999999996,
+        "mrr": 0.22121526621526624
+      }
+    },
+    {
+      "id": "attn-06",
+      "questions_file": "questions.json",
+      "pdf": "attention_paper.pdf",
+      "type": "text",
+      "question": "How large was the shared source-target vocabulary used for English-German?",
+      "expected_pages": [
+        7
+      ],
+      "page_count": 15,
+      "methods": {
+        "clean": {
+          "ranking": [
+            7,
+            9,
+            8,
+            1,
+            10,
+            12,
+            5,
+            15,
+            14,
+            11,
+            13,
+            3,
+            6,
+            4,
+            2
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            7,
+            9,
+            8,
+            10,
+            12,
+            1,
+            5,
+            13,
+            11,
+            14,
+            6,
+            15,
+            3,
+            4,
+            2
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.06666666666666665,
+        "hit@3": 0.19999999999999996,
+        "mrr": 0.22121526621526624
+      }
+    },
+    {
+      "id": "chk-01",
+      "questions_file": "questions_checks.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "chart",
+      "question": "What was Infosys' EBIT margin in Q4FY25?",
+      "expected_pages": [
+        4
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            4,
+            2,
+            6,
+            1,
+            3,
+            5,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            2,
+            4,
+            1,
+            3,
+            6,
+            5,
+            7,
+            8
+          ],
+          "first_hit_rank": 2,
+          "hit@1": false,
+          "hit@3": true,
+          "rr": 0.5
+        }
+      },
+      "chance": {
+        "hit@1": 0.125,
+        "hit@3": 0.375,
+        "mrr": 0.3397321428571428
+      }
+    },
+    {
+      "id": "chk-02",
+      "questions_file": "questions_checks.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "chart",
+      "question": "What was Infosys' adjusted PAT margin in Q2FY26?",
+      "expected_pages": [
+        4
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            6,
+            4,
+            2,
+            1,
+            5,
+            3,
+            7,
+            8
+          ],
+          "first_hit_rank": 2,
+          "hit@1": false,
+          "hit@3": true,
+          "rr": 0.5
+        },
+        "scan": {
+          "ranking": [
+            4,
+            2,
+            1,
+            6,
+            3,
+            5,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.125,
+        "hit@3": 0.375,
+        "mrr": 0.3397321428571428
+      }
+    },
+    {
+      "id": "chk-03",
+      "questions_file": "questions_checks.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "chart",
+      "question": "What was Infosys' revenue in INR crore in Q2FY26?",
+      "expected_pages": [
+        4
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            4,
+            2,
+            6,
+            1,
+            5,
+            3,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            4,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.125,
+        "hit@3": 0.375,
+        "mrr": 0.3397321428571428
+      }
+    },
+    {
+      "id": "chk-04",
+      "questions_file": "questions_checks.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "table",
+      "question": "How many employees did Infosys have in total at the end of Q3FY26?",
+      "expected_pages": [
+        5
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            5,
+            2,
+            3,
+            1,
+            6,
+            4,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            5,
+            2,
+            1,
+            3,
+            4,
+            7,
+            6,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.125,
+        "hit@3": 0.375,
+        "mrr": 0.3397321428571428
+      }
+    },
+    {
+      "id": "chk-05",
+      "questions_file": "questions_checks.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "table",
+      "question": "What was Infosys' voluntary attrition in Q4FY25?",
+      "expected_pages": [
+        5
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            2,
+            5,
+            3,
+            4,
+            1,
+            7,
+            6,
+            8
+          ],
+          "first_hit_rank": 2,
+          "hit@1": false,
+          "hit@3": true,
+          "rr": 0.5
+        },
+        "scan": {
+          "ranking": [
+            5,
+            2,
+            3,
+            1,
+            4,
+            6,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.125,
+        "hit@3": 0.375,
+        "mrr": 0.3397321428571428
+      }
+    },
+    {
+      "id": "chk-06",
+      "questions_file": "questions_checks.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "table",
+      "question": "What were Infosys' days sales outstanding in Q1FY26?",
+      "expected_pages": [
+        5
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            5,
+            6,
+            2,
+            3,
+            4,
+            1,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            5,
+            3,
+            2,
+            1,
+            4,
+            6,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.125,
+        "hit@3": 0.375,
+        "mrr": 0.3397321428571428
+      }
+    },
+    {
+      "id": "chk-07",
+      "questions_file": "questions_checks.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "table",
+      "question": "What share of Infosys' revenue came from Europe in Q3FY26?",
+      "expected_pages": [
+        5
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            5,
+            1,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            5,
+            2,
+            3,
+            1,
+            4,
+            6,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.125,
+        "hit@3": 0.375,
+        "mrr": 0.3397321428571428
+      }
+    },
+    {
+      "id": "chk-08",
+      "questions_file": "questions_checks.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "table",
+      "question": "What was Infosys' tax expense in Q4FY26?",
+      "expected_pages": [
+        2
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            2,
+            6,
+            4,
+            5,
+            3,
+            1,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            2,
+            3,
+            1,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.125,
+        "hit@3": 0.375,
+        "mrr": 0.3397321428571428
+      }
+    },
+    {
+      "id": "chk-09",
+      "questions_file": "questions_checks.json",
+      "pdf": "infosys_q1fy27.pdf",
+      "type": "table",
+      "question": "What adjusted EPS does the report forecast for FY28?",
+      "expected_pages": [
+        6
+      ],
+      "page_count": 8,
+      "methods": {
+        "clean": {
+          "ranking": [
+            6,
+            2,
+            3,
+            1,
+            4,
+            8,
+            5,
+            7
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            6,
+            3,
+            2,
+            4,
+            1,
+            5,
+            7,
+            8
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.125,
+        "hit@3": 0.375,
+        "mrr": 0.3397321428571428
+      }
+    },
+    {
+      "id": "chk-12",
+      "questions_file": "questions_checks.json",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "type": "chart",
+      "question": "What was SmartRetail's revenue in FY 2023?",
+      "expected_pages": [
+        1,
+        2
+      ],
+      "page_count": 5,
+      "methods": {
+        "clean": {
+          "ranking": [
+            1,
+            2,
+            5,
+            4,
+            3
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            1,
+            5,
+            2,
+            4,
+            3
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.4,
+        "hit@3": 0.9,
+        "mrr": 0.6416666666666667
+      }
+    },
+    {
+      "id": "chk-13",
+      "questions_file": "questions_checks.json",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "type": "table",
+      "question": "What is SmartRetail's projected store count for FY 2027?",
+      "expected_pages": [
+        5
+      ],
+      "page_count": 5,
+      "methods": {
+        "clean": {
+          "ranking": [
+            5,
+            1,
+            4,
+            3,
+            2
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            5,
+            1,
+            4,
+            3,
+            2
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.19999999999999996,
+        "hit@3": 0.6,
+        "mrr": 0.45666666666666667
+      }
+    },
+    {
+      "id": "chk-14",
+      "questions_file": "questions_checks.json",
+      "pdf": "vision_rag_5_page_test_document.pdf",
+      "type": "table",
+      "question": "How many SmartRetail stores are in West India?",
+      "expected_pages": [
+        3
+      ],
+      "page_count": 5,
+      "methods": {
+        "clean": {
+          "ranking": [
+            3,
+            1,
+            5,
+            4,
+            2
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            3,
+            1,
+            5,
+            4,
+            2
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.19999999999999996,
+        "hit@3": 0.6,
+        "mrr": 0.45666666666666667
+      }
+    },
+    {
+      "id": "chk-17",
+      "questions_file": "questions_checks.json",
+      "pdf": "attention_paper.pdf",
+      "type": "table",
+      "question": "What development BLEU score did the model with only 2 layers get?",
+      "expected_pages": [
+        9
+      ],
+      "page_count": 15,
+      "methods": {
+        "clean": {
+          "ranking": [
+            9,
+            1,
+            8,
+            10,
+            5,
+            3,
+            14,
+            6,
+            13,
+            7,
+            15,
+            4,
+            2,
+            12,
+            11
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            9,
+            8,
+            1,
+            10,
+            5,
+            3,
+            6,
+            15,
+            4,
+            14,
+            13,
+            2,
+            7,
+            12,
+            11
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.06666666666666665,
+        "hit@3": 0.19999999999999996,
+        "mrr": 0.22121526621526624
+      }
+    },
+    {
+      "id": "chk-18",
+      "questions_file": "questions_checks.json",
+      "pdf": "attention_paper.pdf",
+      "type": "table",
+      "question": "What English-to-French BLEU score is reported for ConvS2S, not the ensemble?",
+      "expected_pages": [
+        8
+      ],
+      "page_count": 15,
+      "methods": {
+        "clean": {
+          "ranking": [
+            8,
+            1,
+            9,
+            10,
+            7,
+            2,
+            12,
+            11,
+            5,
+            6,
+            3,
+            14,
+            13,
+            15,
+            4
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            8,
+            1,
+            9,
+            10,
+            2,
+            7,
+            12,
+            11,
+            6,
+            15,
+            5,
+            3,
+            4,
+            14,
+            13
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.06666666666666665,
+        "hit@3": 0.19999999999999996,
+        "mrr": 0.22121526621526624
+      }
+    },
+    {
+      "id": "chk-19",
+      "questions_file": "questions_checks.json",
+      "pdf": "attention_paper.pdf",
+      "type": "table",
+      "question": "What WSJ 23 F1 score did the 4-layer Transformer get in the semi-supervised setting?",
+      "expected_pages": [
+        10
+      ],
+      "page_count": 15,
+      "methods": {
+        "clean": {
+          "ranking": [
+            10,
+            9,
+            8,
+            1,
+            2,
+            5,
+            12,
+            3,
+            7,
+            11,
+            14,
+            6,
+            4,
+            13,
+            15
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        },
+        "scan": {
+          "ranking": [
+            10,
+            9,
+            8,
+            1,
+            2,
+            5,
+            12,
+            3,
+            11,
+            14,
+            7,
+            15,
+            6,
+            4,
+            13
+          ],
+          "first_hit_rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "rr": 1.0
+        }
+      },
+      "chance": {
+        "hit@1": 0.06666666666666665,
+        "hit@3": 0.19999999999999996,
+        "mrr": 0.22121526621526624
+      }
+    }
+  ],
+  "jina_usage": {
+    "api_calls": 56,
+    "cache_hits": 66,
+    "tokens": 418240
+  }
+}

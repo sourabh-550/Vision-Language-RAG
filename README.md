@@ -49,6 +49,8 @@ Measured on 22 questions about three PDFs: a 5-page sample, an Infosys research 
 
 **Answering:** 17 of 22 answers were right. The search had found the right page for every question that has one, so the errors came from the model's reading: three misread numbers, and two answers to questions the document does not answer. That is why the checks exist.
 
+**Checking:** on 20 newer questions, asked after the first version of the checks was fixed, 14 answers were right and 6 wrong. That version warned about 5 of the 6 and raised no false alarm. Only checking that the quote exists would have caught 1. The current version warned about all 6, but it was improved after seeing 14 of these answers; on the 6 that came later it caught the only wrong one. All of these numbers are small.
+
 **Against keyword search:** on these three PDFs, which all have a clean text layer, plain BM25 keyword search is as good as DocLens (16 of 18 right pages first, against 15). The image approach pays off when there is no text layer:
 
 **On scan-like pages** (33 answerable questions, including 15 newer ones; every page made grey, tilted, blurred and noisy)

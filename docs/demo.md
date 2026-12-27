@@ -41,4 +41,4 @@ Question 2 is the most important moment: it shows why the checks exist.
 
 ## Likely question: "Isn't this just keyword search?"
 
-On clean PDFs, keyword search finds the right page equally well: 16 of 18, against 15 for DocLens. On a scan there is no text to search. We made our pages look like scans, and DocLens still had the right page in its top three for all 33 questions. (These were simulated scans, and we measured the page search, not the answers.) DocLens also reads charts and checks its answers.
+On clean PDFs, keyword search finds the right page equally well: 16 of 18, against 15 for DocLens. On a scan there is no text to search. We made our pages look like scans, and DocLens still had the right page in its top three for all 33 questions. (These were simulated scans, and we measured the page search, not the answers.) In a large collection images win: on the public benchmark ViDoRe V3 (215 questions, 1,360 textbook pages), DocLens scored 0.750 and keyword search on OCR text 0.634, and a relevant page was in the top three for 207 questions against 192. DocLens also reads charts and checks its answers.

@@ -259,7 +259,18 @@ python -m backend.app.eval_answers --questions eval/questions_checks.json --chec
 
 `kaggle/vidore_v3.ipynb` measures retrieval on a public benchmark: two ViDoRe V3 subsets, `computer_science` (1,360 pages) and `finance_en` (2,942 pages), English questions, BM25 against Jina v4 with one vector and with MaxSim. That is too many pages for the free Jina key, so it runs the open-weight model on Kaggle's free GPU.
 
-**Status: `computer_science` is running on Kaggle (started 27 December 2026). There are no results yet.**
+**Status: `computer_science` finished on 27 December 2026. `finance_en` has not been run.** The results are in `results/vidore_v3_computer_science.json` and `.md`, unedited apart from the file names.
+
+| 215 questions, 1,360 pages | nDCG@10 | nDCG@5 | Recall@5 | hit@3 | Published nDCG@10 |
+|---|---|---|---|---|---|
+| BM25 on OCR text | 0.634 | 0.612 | 0.540 | 0.893 | 0.647 |
+| v4, one vector | 0.692 | 0.660 | 0.572 | 0.902 | - |
+| v4 + MaxSim (DocLens) | **0.750** | **0.729** | **0.644** | **0.963** | 0.742 |
+
+- DocLens minus BM25: 95% range +0.081 to +0.151. DocLens minus one vector: +0.036 to +0.081.
+- BM25 reads the benchmark's `markdown` column, which its dataset card describes as "Extracted text from the Image using an OCR pipeline". So this compares page search with OCR first, but not the answers of a full OCR pipeline.
+- The published numbers are from Table 9 of the ViDoRe V3 paper (arXiv:2601.08620, English queries). Its BM25 is a different program, and its Jina v4 row may not use our top-20 step, so small differences are expected.
+- Only 10 questions are about charts, too few to conclude anything about them.
 
 1. On Kaggle, create a notebook and import `vidore_v3.ipynb`. Turn on **GPU T4 x2** and **Internet**.
 2. Upload `reference_vectors.npz` as a dataset and add it to the notebook.

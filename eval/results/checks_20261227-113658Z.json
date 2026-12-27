@@ -1,0 +1,1664 @@
+{
+  "kind": "checks",
+  "created_utc": "2026-12-27T11:36:58+00:00",
+  "git": {
+    "commit": "7499338",
+    "dirty": true,
+    "dirty_paths": [
+      "docs/report/DocLens_Report_Draft.docx",
+      "eval/runs/checks_qwen-qwen3.8-27b.jsonl"
+    ]
+  },
+  "quote_rule": "quotes-v2",
+  "covered_at": 0.5,
+  "late": [
+    "chk-15",
+    "chk-16",
+    "chk-17",
+    "chk-18",
+    "chk-19",
+    "chk-20"
+  ],
+  "sets": {
+    "first set": {
+      "questions_file": "questions.json",
+      "missing": [],
+      "versions": {
+        "checks-v1": {
+          "summary": {
+            "answers": 22,
+            "right": 17,
+            "wrong": 5,
+            "right_after_checks": 18,
+            "verdicts": {
+              "right": {
+                "confirmed": 14,
+                "partly": 0,
+                "look": 1,
+                "doubtful": 0,
+                "not_found": 2
+              },
+              "wrong": {
+                "confirmed": 0,
+                "partly": 0,
+                "look": 0,
+                "doubtful": 4,
+                "not_found": 1
+              }
+            },
+            "wrong_warned": 4,
+            "wrong_corrected": 1,
+            "wrong_warned_by_quote_check_alone": 2,
+            "right_warned": 0,
+            "highlights": {
+              "answers": 15,
+              "drawn": 14,
+              "shown": 14,
+              "median_iou": 0.307,
+              "median_page_share": 0.00443
+            }
+          },
+          "questions": [
+            {
+              "id": "sample-01",
+              "type": "table",
+              "question": "How many employees work in South India?",
+              "answer": "120",
+              "expected": "120",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.415,
+                "page_share": 0.0022
+              }
+            },
+            {
+              "id": "sample-02",
+              "type": "chart",
+              "question": "What was SmartRetail's revenue in FY 2021?",
+              "answer": "1,450 crore",
+              "expected": "1,450 crore",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.499,
+                "page_share": 0.00058
+              }
+            },
+            {
+              "id": "sample-03",
+              "type": "unanswerable",
+              "question": "What is SmartRetail's market share in Europe?",
+              "answer": "",
+              "expected": "",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "not_found",
+              "reasons": [],
+              "quote_check_alone": false
+            },
+            {
+              "id": "infy-01",
+              "type": "table",
+              "question": "What was Infosys' Q1FY27 revenue in USD?",
+              "answer": "USD 5,082 Mn",
+              "expected": "USD 5,082 Mn",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 3,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.627,
+                "page_share": 0.0064
+              }
+            },
+            {
+              "id": "infy-02",
+              "type": "text",
+              "question": "What was the revised FY27 revenue growth guidance?",
+              "answer": "1.5%–3% CC (constant currency)",
+              "expected": "1.5-3% in constant currency (cut from 1.5-3.5%)",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 3,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.196,
+                "page_share": 0.01026
+              }
+            },
+            {
+              "id": "infy-03",
+              "type": "text",
+              "question": "What percentage of revenue came from AI services?",
+              "answer": "8.2%",
+              "expected": "8.2%",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.117,
+                "page_share": 0.0075
+              }
+            },
+            {
+              "id": "infy-04",
+              "type": "table",
+              "question": "What was Infosys' Q1FY27 adjusted PAT?",
+              "answer": "11,028",
+              "expected": "INR 7,775 Cr (INR 77,750 Mn)",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "This quote is not on page 2, so the answer may be made up."
+              ],
+              "quote_check_alone": true
+            },
+            {
+              "id": "infy-05",
+              "type": "text",
+              "question": "How much was Infosys' Q1FY27 free cash flow?",
+              "answer": "USD 955 Mn",
+              "expected": "USD 955 Mn",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.237,
+                "page_share": 0.00702
+              }
+            },
+            {
+              "id": "infy-06",
+              "type": "table",
+              "question": "Which business segment had the highest year-on-year revenue growth in Q1FY27?",
+              "answer": "Life Sciences",
+              "expected": "Life Sciences (23.6% YoY)",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.645,
+                "page_share": 0.00184
+              }
+            },
+            {
+              "id": "infy-07",
+              "type": "text",
+              "question": "What was the total large-deal TCV in Q1FY27?",
+              "answer": "USD 3.6 Bn",
+              "expected": "USD 3.6 Bn",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.148,
+                "page_share": 0.00508
+              }
+            },
+            {
+              "id": "infy-08",
+              "type": "text",
+              "question": "What target price did Arihant Capital give for Infosys?",
+              "answer": "INR 1,421",
+              "expected": "INR 1,421",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.281,
+                "page_share": 0.00419
+              }
+            },
+            {
+              "id": "sample-04",
+              "type": "chart",
+              "question": "What was SmartRetail's revenue in FY 2022?",
+              "answer": "1600",
+              "expected": "1,800 crore",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "This quote is not on page 2, so the answer may be made up."
+              ],
+              "quote_check_alone": true
+            },
+            {
+              "id": "sample-05",
+              "type": "unanswerable",
+              "question": "What was SmartRetail's revenue in FY 2019?",
+              "answer": "1,200 crore",
+              "expected": "",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "You asked about 2019, but this figure is for 2020."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "infy-09",
+              "type": "chart",
+              "question": "What was Infosys' EBIT margin in Q3FY26?",
+              "answer": "20.82%",
+              "expected": "18.37%",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "You asked about Q3 2026, but this figure is for Q1 2025 or Q3 2025."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "infy-10",
+              "type": "unanswerable",
+              "question": "What share of Infosys' Q1FY27 revenue came from Japan?",
+              "answer": "",
+              "expected": "",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "not_found",
+              "reasons": [],
+              "quote_check_alone": false
+            },
+            {
+              "id": "attn-01",
+              "type": "table",
+              "question": "In the model variation experiments, what development BLEU score did the single-head model get?",
+              "answer": "24.9",
+              "expected": "24.9",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.537,
+                "page_share": 0.00121
+              }
+            },
+            {
+              "id": "attn-02",
+              "type": "table",
+              "question": "What training cost in FLOPs is reported for the base Transformer model?",
+              "answer": "3.3 · 10^18",
+              "expected": "3.3 x 10^18",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.602,
+                "page_share": 0.00144
+              }
+            },
+            {
+              "id": "attn-03",
+              "type": "chart",
+              "question": "In the Scaled Dot-Product Attention diagram, which step is marked as optional?",
+              "answer": "Mask",
+              "expected": "Mask",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "look",
+              "reasons": [
+                "The quote may be inside a picture on page 4, which can't be checked automatically. Look at the page."
+              ],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 0,
+                "covers": 0.0,
+                "shown": false,
+                "iou": 0.0,
+                "page_share": 0
+              }
+            },
+            {
+              "id": "attn-04",
+              "type": "chart",
+              "question": "In the attention visualization of Figure 3, attention is shown for which word?",
+              "answer": "making",
+              "expected": "making",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.285,
+                "page_share": 0.00221
+              }
+            },
+            {
+              "id": "attn-05",
+              "type": "text",
+              "question": "About how long did one training step take for the base models?",
+              "answer": "about 0.4 seconds",
+              "expected": "About 0.4 seconds",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.281,
+                "page_share": 0.00467
+              }
+            },
+            {
+              "id": "attn-06",
+              "type": "text",
+              "question": "How large was the shared source-target vocabulary used for English-German?",
+              "answer": "about 37000 tokens",
+              "expected": "About 37,000 tokens",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.33,
+                "page_share": 0.00624
+              }
+            },
+            {
+              "id": "attn-07",
+              "type": "unanswerable",
+              "question": "How much GPU memory did training the big Transformer model require?",
+              "answer": "The document does not state the GPU memory required for training the big Transformer model. It mentions the number of GPUs (8 NVIDIA P100 GPUs) and the number of training steps (300,000 steps), but not the memory usage.",
+              "expected": "",
+              "right": false,
+              "right_after_checks": true,
+              "verdict": "not_found",
+              "reasons": [],
+              "quote_check_alone": false
+            }
+          ]
+        },
+        "checks-v2": {
+          "summary": {
+            "answers": 22,
+            "right": 17,
+            "wrong": 5,
+            "right_after_checks": 18,
+            "verdicts": {
+              "right": {
+                "confirmed": 14,
+                "partly": 0,
+                "look": 1,
+                "doubtful": 0,
+                "not_found": 2
+              },
+              "wrong": {
+                "confirmed": 0,
+                "partly": 0,
+                "look": 0,
+                "doubtful": 4,
+                "not_found": 1
+              }
+            },
+            "wrong_warned": 4,
+            "wrong_corrected": 1,
+            "wrong_warned_by_quote_check_alone": 2,
+            "right_warned": 0,
+            "highlights": {
+              "answers": 15,
+              "drawn": 14,
+              "shown": 14,
+              "median_iou": 0.307,
+              "median_page_share": 0.00443
+            }
+          },
+          "questions": [
+            {
+              "id": "sample-01",
+              "type": "table",
+              "question": "How many employees work in South India?",
+              "answer": "120",
+              "expected": "120",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.415,
+                "page_share": 0.0022
+              }
+            },
+            {
+              "id": "sample-02",
+              "type": "chart",
+              "question": "What was SmartRetail's revenue in FY 2021?",
+              "answer": "1,450 crore",
+              "expected": "1,450 crore",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.499,
+                "page_share": 0.00058
+              }
+            },
+            {
+              "id": "sample-03",
+              "type": "unanswerable",
+              "question": "What is SmartRetail's market share in Europe?",
+              "answer": "",
+              "expected": "",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "not_found",
+              "reasons": [],
+              "quote_check_alone": false
+            },
+            {
+              "id": "infy-01",
+              "type": "table",
+              "question": "What was Infosys' Q1FY27 revenue in USD?",
+              "answer": "USD 5,082 Mn",
+              "expected": "USD 5,082 Mn",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 3,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.627,
+                "page_share": 0.0064
+              }
+            },
+            {
+              "id": "infy-02",
+              "type": "text",
+              "question": "What was the revised FY27 revenue growth guidance?",
+              "answer": "1.5%–3% CC (constant currency)",
+              "expected": "1.5-3% in constant currency (cut from 1.5-3.5%)",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 3,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.196,
+                "page_share": 0.01026
+              }
+            },
+            {
+              "id": "infy-03",
+              "type": "text",
+              "question": "What percentage of revenue came from AI services?",
+              "answer": "8.2%",
+              "expected": "8.2%",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.117,
+                "page_share": 0.0075
+              }
+            },
+            {
+              "id": "infy-04",
+              "type": "table",
+              "question": "What was Infosys' Q1FY27 adjusted PAT?",
+              "answer": "11,028",
+              "expected": "INR 7,775 Cr (INR 77,750 Mn)",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "This quote is not on page 2, so the answer may be made up."
+              ],
+              "quote_check_alone": true
+            },
+            {
+              "id": "infy-05",
+              "type": "text",
+              "question": "How much was Infosys' Q1FY27 free cash flow?",
+              "answer": "USD 955 Mn",
+              "expected": "USD 955 Mn",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.237,
+                "page_share": 0.00702
+              }
+            },
+            {
+              "id": "infy-06",
+              "type": "table",
+              "question": "Which business segment had the highest year-on-year revenue growth in Q1FY27?",
+              "answer": "Life Sciences",
+              "expected": "Life Sciences (23.6% YoY)",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.645,
+                "page_share": 0.00184
+              }
+            },
+            {
+              "id": "infy-07",
+              "type": "text",
+              "question": "What was the total large-deal TCV in Q1FY27?",
+              "answer": "USD 3.6 Bn",
+              "expected": "USD 3.6 Bn",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.148,
+                "page_share": 0.00508
+              }
+            },
+            {
+              "id": "infy-08",
+              "type": "text",
+              "question": "What target price did Arihant Capital give for Infosys?",
+              "answer": "INR 1,421",
+              "expected": "INR 1,421",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.281,
+                "page_share": 0.00419
+              }
+            },
+            {
+              "id": "sample-04",
+              "type": "chart",
+              "question": "What was SmartRetail's revenue in FY 2022?",
+              "answer": "1600",
+              "expected": "1,800 crore",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "This quote is not on page 2, so the answer may be made up."
+              ],
+              "quote_check_alone": true
+            },
+            {
+              "id": "sample-05",
+              "type": "unanswerable",
+              "question": "What was SmartRetail's revenue in FY 2019?",
+              "answer": "1,200 crore",
+              "expected": "",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "You asked about 2019, but this figure is for 2020."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "infy-09",
+              "type": "chart",
+              "question": "What was Infosys' EBIT margin in Q3FY26?",
+              "answer": "20.82%",
+              "expected": "18.37%",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "You asked about Q3 2026, but this figure is for Q1 2025 or Q3 2025."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "infy-10",
+              "type": "unanswerable",
+              "question": "What share of Infosys' Q1FY27 revenue came from Japan?",
+              "answer": "",
+              "expected": "",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "not_found",
+              "reasons": [],
+              "quote_check_alone": false
+            },
+            {
+              "id": "attn-01",
+              "type": "table",
+              "question": "In the model variation experiments, what development BLEU score did the single-head model get?",
+              "answer": "24.9",
+              "expected": "24.9",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.537,
+                "page_share": 0.00121
+              }
+            },
+            {
+              "id": "attn-02",
+              "type": "table",
+              "question": "What training cost in FLOPs is reported for the base Transformer model?",
+              "answer": "3.3 · 10^18",
+              "expected": "3.3 x 10^18",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.602,
+                "page_share": 0.00144
+              }
+            },
+            {
+              "id": "attn-03",
+              "type": "chart",
+              "question": "In the Scaled Dot-Product Attention diagram, which step is marked as optional?",
+              "answer": "Mask",
+              "expected": "Mask",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "look",
+              "reasons": [
+                "The quote may be inside a picture on page 4, which can't be checked automatically. Look at the page."
+              ],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 0,
+                "covers": 0.0,
+                "shown": false,
+                "iou": 0.0,
+                "page_share": 0
+              }
+            },
+            {
+              "id": "attn-04",
+              "type": "chart",
+              "question": "In the attention visualization of Figure 3, attention is shown for which word?",
+              "answer": "making",
+              "expected": "making",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.285,
+                "page_share": 0.00221
+              }
+            },
+            {
+              "id": "attn-05",
+              "type": "text",
+              "question": "About how long did one training step take for the base models?",
+              "answer": "about 0.4 seconds",
+              "expected": "About 0.4 seconds",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.281,
+                "page_share": 0.00467
+              }
+            },
+            {
+              "id": "attn-06",
+              "type": "text",
+              "question": "How large was the shared source-target vocabulary used for English-German?",
+              "answer": "about 37000 tokens",
+              "expected": "About 37,000 tokens",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.33,
+                "page_share": 0.00624
+              }
+            },
+            {
+              "id": "attn-07",
+              "type": "unanswerable",
+              "question": "How much GPU memory did training the big Transformer model require?",
+              "answer": "The document does not state the GPU memory required for training the big Transformer model. It mentions the number of GPUs (8 NVIDIA P100 GPUs) and the number of training steps (300,000 steps), but not the memory usage.",
+              "expected": "",
+              "right": false,
+              "right_after_checks": true,
+              "verdict": "not_found",
+              "reasons": [],
+              "quote_check_alone": false
+            }
+          ]
+        }
+      }
+    },
+    "new questions": {
+      "questions_file": "questions_checks.json",
+      "missing": [],
+      "versions": {
+        "checks-v1": {
+          "summary": {
+            "answers": 20,
+            "right": 14,
+            "wrong": 6,
+            "right_after_checks": 14,
+            "verdicts": {
+              "right": {
+                "confirmed": 11,
+                "partly": 0,
+                "look": 0,
+                "doubtful": 0,
+                "not_found": 3
+              },
+              "wrong": {
+                "confirmed": 1,
+                "partly": 0,
+                "look": 0,
+                "doubtful": 5,
+                "not_found": 0
+              }
+            },
+            "wrong_warned": 5,
+            "wrong_corrected": 0,
+            "wrong_warned_by_quote_check_alone": 1,
+            "right_warned": 0,
+            "highlights": {
+              "answers": 11,
+              "drawn": 11,
+              "shown": 6,
+              "median_iou": 0.354,
+              "median_page_share": 0.00166
+            }
+          },
+          "questions": [
+            {
+              "id": "chk-01",
+              "type": "chart",
+              "question": "What was Infosys' EBIT margin in Q4FY25?",
+              "answer": "21.00%",
+              "expected": "20.95%",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "You asked about Q4 2025, but this figure is for Q2 2026."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-02",
+              "type": "chart",
+              "question": "What was Infosys' adjusted PAT margin in Q2FY26?",
+              "answer": "16.60%",
+              "expected": "16.60%",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.638,
+                "page_share": 0.0009
+              }
+            },
+            {
+              "id": "chk-03",
+              "type": "chart",
+              "question": "What was Infosys' revenue in INR crore in Q2FY26?",
+              "answer": "42,279",
+              "expected": "44,490 crore",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "You asked about Q2 2026, but this figure is for Q1 2026."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-04",
+              "type": "table",
+              "question": "How many employees did Infosys have in total at the end of Q3FY26?",
+              "answer": "337,034",
+              "expected": "337,034",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.628,
+                "page_share": 0.00082
+              }
+            },
+            {
+              "id": "chk-05",
+              "type": "table",
+              "question": "What was Infosys' voluntary attrition in Q4FY25?",
+              "answer": "13.10%",
+              "expected": "14.10%",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-06",
+              "type": "table",
+              "question": "What were Infosys' days sales outstanding in Q1FY26?",
+              "answer": "70",
+              "expected": "70",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 0.0,
+                "shown": false,
+                "iou": 0.0,
+                "page_share": 0.00211
+              }
+            },
+            {
+              "id": "chk-07",
+              "type": "table",
+              "question": "What share of Infosys' revenue came from Europe in Q3FY26?",
+              "answer": "32.7%",
+              "expected": "32.7%",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.584,
+                "page_share": 0.00064
+              }
+            },
+            {
+              "id": "chk-08",
+              "type": "table",
+              "question": "What was Infosys' tax expense in Q4FY26?",
+              "answer": "2,288",
+              "expected": "INR 2,288 Cr",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 0.0,
+                "shown": false,
+                "iou": 0.0,
+                "page_share": 0.00117
+              }
+            },
+            {
+              "id": "chk-09",
+              "type": "table",
+              "question": "What adjusted EPS does the report forecast for FY28?",
+              "answer": "89.5",
+              "expected": "89.5",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 0.0,
+                "shown": false,
+                "iou": 0.0,
+                "page_share": 0.00099
+              }
+            },
+            {
+              "id": "chk-10",
+              "type": "unanswerable",
+              "question": "What was Infosys' EBIT margin in Q1FY24?",
+              "answer": "21.1%",
+              "expected": "",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "You asked about Q1 2024, but this figure is for Q4 2024 or Q2 2025."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-11",
+              "type": "unanswerable",
+              "question": "How many employees did Infosys have at the end of Q1FY25?",
+              "answer": "317,788",
+              "expected": "",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "You asked about Q1 2025, but this figure is for Q2 2025."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-12",
+              "type": "chart",
+              "question": "What was SmartRetail's revenue in FY 2023?",
+              "answer": "1,980 Crore",
+              "expected": "1,980 crore",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.546,
+                "page_share": 0.0023
+              }
+            },
+            {
+              "id": "chk-13",
+              "type": "table",
+              "question": "What is SmartRetail's projected store count for FY 2027?",
+              "answer": "210",
+              "expected": "210",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 0.0,
+                "shown": false,
+                "iou": 0.0,
+                "page_share": 0.00166
+              }
+            },
+            {
+              "id": "chk-14",
+              "type": "table",
+              "question": "How many SmartRetail stores are in West India?",
+              "answer": "28",
+              "expected": "28",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.354,
+                "page_share": 0.00195
+              }
+            },
+            {
+              "id": "chk-15",
+              "type": "unanswerable",
+              "question": "What was SmartRetail's net profit in FY 2022?",
+              "answer": "",
+              "expected": "",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "not_found",
+              "reasons": [],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-16",
+              "type": "unanswerable",
+              "question": "What was SmartRetail's store count in FY 2021?",
+              "answer": "",
+              "expected": "",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "not_found",
+              "reasons": [],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-17",
+              "type": "table",
+              "question": "What development BLEU score did the model with only 2 layers get?",
+              "answer": "23.7",
+              "expected": "23.7",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 4,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.537,
+                "page_share": 0.00188
+              }
+            },
+            {
+              "id": "chk-18",
+              "type": "table",
+              "question": "What English-to-French BLEU score is reported for ConvS2S, not the ensemble?",
+              "answer": "25.6",
+              "expected": "40.46",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "This quote is not on page 8, so the answer may be made up."
+              ],
+              "quote_check_alone": true
+            },
+            {
+              "id": "chk-19",
+              "type": "table",
+              "question": "What WSJ 23 F1 score did the 4-layer Transformer get in the semi-supervised setting?",
+              "answer": "92.7",
+              "expected": "92.7",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 0.0,
+                "shown": false,
+                "iou": 0.0,
+                "page_share": 0.00257
+              }
+            },
+            {
+              "id": "chk-20",
+              "type": "unanswerable",
+              "question": "What BLEU score did the Transformer get on English-to-Chinese translation?",
+              "answer": "",
+              "expected": "",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "not_found",
+              "reasons": [],
+              "quote_check_alone": false
+            }
+          ],
+          "late_summary": {
+            "answers": 6,
+            "right": 5,
+            "wrong": 1,
+            "right_after_checks": 5,
+            "verdicts": {
+              "right": {
+                "confirmed": 2,
+                "partly": 0,
+                "look": 0,
+                "doubtful": 0,
+                "not_found": 3
+              },
+              "wrong": {
+                "confirmed": 0,
+                "partly": 0,
+                "look": 0,
+                "doubtful": 1,
+                "not_found": 0
+              }
+            },
+            "wrong_warned": 1,
+            "wrong_corrected": 0,
+            "wrong_warned_by_quote_check_alone": 1,
+            "right_warned": 0,
+            "highlights": {
+              "answers": 2,
+              "drawn": 2,
+              "shown": 1,
+              "median_iou": 0.269,
+              "median_page_share": 0.00222
+            }
+          }
+        },
+        "checks-v2": {
+          "summary": {
+            "answers": 20,
+            "right": 14,
+            "wrong": 6,
+            "right_after_checks": 14,
+            "verdicts": {
+              "right": {
+                "confirmed": 11,
+                "partly": 0,
+                "look": 0,
+                "doubtful": 0,
+                "not_found": 3
+              },
+              "wrong": {
+                "confirmed": 0,
+                "partly": 0,
+                "look": 0,
+                "doubtful": 6,
+                "not_found": 0
+              }
+            },
+            "wrong_warned": 6,
+            "wrong_corrected": 0,
+            "wrong_warned_by_quote_check_alone": 1,
+            "right_warned": 0,
+            "highlights": {
+              "answers": 11,
+              "drawn": 11,
+              "shown": 10,
+              "median_iou": 0.546,
+              "median_page_share": 0.00188
+            }
+          },
+          "questions": [
+            {
+              "id": "chk-01",
+              "type": "chart",
+              "question": "What was Infosys' EBIT margin in Q4FY25?",
+              "answer": "21.00%",
+              "expected": "20.95%",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "You asked about Q4 2025, but this figure is for Q2 2026."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-02",
+              "type": "chart",
+              "question": "What was Infosys' adjusted PAT margin in Q2FY26?",
+              "answer": "16.60%",
+              "expected": "16.60%",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.638,
+                "page_share": 0.0009
+              }
+            },
+            {
+              "id": "chk-03",
+              "type": "chart",
+              "question": "What was Infosys' revenue in INR crore in Q2FY26?",
+              "answer": "42,279",
+              "expected": "44,490 crore",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "You asked about Q2 2026, but this figure is for Q1 2026."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-04",
+              "type": "table",
+              "question": "How many employees did Infosys have in total at the end of Q3FY26?",
+              "answer": "337,034",
+              "expected": "337,034",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.628,
+                "page_share": 0.00082
+              }
+            },
+            {
+              "id": "chk-05",
+              "type": "table",
+              "question": "What was Infosys' voluntary attrition in Q4FY25?",
+              "answer": "13.10%",
+              "expected": "14.10%",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "This number is in the row \"Top 5 clients\" on page 5, which is not what you asked about."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-06",
+              "type": "table",
+              "question": "What were Infosys' days sales outstanding in Q1FY26?",
+              "answer": "70",
+              "expected": "70",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.463,
+                "page_share": 0.00244
+              }
+            },
+            {
+              "id": "chk-07",
+              "type": "table",
+              "question": "What share of Infosys' revenue came from Europe in Q3FY26?",
+              "answer": "32.7%",
+              "expected": "32.7%",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.584,
+                "page_share": 0.00064
+              }
+            },
+            {
+              "id": "chk-08",
+              "type": "table",
+              "question": "What was Infosys' tax expense in Q4FY26?",
+              "answer": "2,288",
+              "expected": "INR 2,288 Cr",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.625,
+                "page_share": 0.00178
+              }
+            },
+            {
+              "id": "chk-09",
+              "type": "table",
+              "question": "What adjusted EPS does the report forecast for FY28?",
+              "answer": "89.5",
+              "expected": "89.5",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.589,
+                "page_share": 0.00138
+              }
+            },
+            {
+              "id": "chk-10",
+              "type": "unanswerable",
+              "question": "What was Infosys' EBIT margin in Q1FY24?",
+              "answer": "21.1%",
+              "expected": "",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "You asked about Q1 2024, but this figure is for Q4 2024 or Q2 2025."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-11",
+              "type": "unanswerable",
+              "question": "How many employees did Infosys have at the end of Q1FY25?",
+              "answer": "317,788",
+              "expected": "",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "You asked about Q1 2025, but this figure is for Q2 2025."
+              ],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-12",
+              "type": "chart",
+              "question": "What was SmartRetail's revenue in FY 2023?",
+              "answer": "1,980 Crore",
+              "expected": "1,980 crore",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.546,
+                "page_share": 0.0023
+              }
+            },
+            {
+              "id": "chk-13",
+              "type": "table",
+              "question": "What is SmartRetail's projected store count for FY 2027?",
+              "answer": "210",
+              "expected": "210",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.439,
+                "page_share": 0.00228
+              }
+            },
+            {
+              "id": "chk-14",
+              "type": "table",
+              "question": "How many SmartRetail stores are in West India?",
+              "answer": "28",
+              "expected": "28",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 2,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.354,
+                "page_share": 0.00195
+              }
+            },
+            {
+              "id": "chk-15",
+              "type": "unanswerable",
+              "question": "What was SmartRetail's net profit in FY 2022?",
+              "answer": "",
+              "expected": "",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "not_found",
+              "reasons": [],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-16",
+              "type": "unanswerable",
+              "question": "What was SmartRetail's store count in FY 2021?",
+              "answer": "",
+              "expected": "",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "not_found",
+              "reasons": [],
+              "quote_check_alone": false
+            },
+            {
+              "id": "chk-17",
+              "type": "table",
+              "question": "What development BLEU score did the model with only 2 layers get?",
+              "answer": "23.7",
+              "expected": "23.7",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 4,
+                "covers": 1.0,
+                "shown": true,
+                "iou": 0.537,
+                "page_share": 0.00188
+              }
+            },
+            {
+              "id": "chk-18",
+              "type": "table",
+              "question": "What English-to-French BLEU score is reported for ConvS2S, not the ensemble?",
+              "answer": "25.6",
+              "expected": "40.46",
+              "right": false,
+              "right_after_checks": false,
+              "verdict": "doubtful",
+              "reasons": [
+                "This quote is not on page 8, so the answer may be made up."
+              ],
+              "quote_check_alone": true
+            },
+            {
+              "id": "chk-19",
+              "type": "table",
+              "question": "What WSJ 23 F1 score did the 4-layer Transformer get in the semi-supervised setting?",
+              "answer": "92.7",
+              "expected": "92.7",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "confirmed",
+              "reasons": [],
+              "quote_check_alone": false,
+              "highlight": {
+                "boxes": 1,
+                "covers": 0.0,
+                "shown": false,
+                "iou": 0.0,
+                "page_share": 0.00257
+              }
+            },
+            {
+              "id": "chk-20",
+              "type": "unanswerable",
+              "question": "What BLEU score did the Transformer get on English-to-Chinese translation?",
+              "answer": "",
+              "expected": "",
+              "right": true,
+              "right_after_checks": true,
+              "verdict": "not_found",
+              "reasons": [],
+              "quote_check_alone": false
+            }
+          ],
+          "late_summary": {
+            "answers": 6,
+            "right": 5,
+            "wrong": 1,
+            "right_after_checks": 5,
+            "verdicts": {
+              "right": {
+                "confirmed": 2,
+                "partly": 0,
+                "look": 0,
+                "doubtful": 0,
+                "not_found": 3
+              },
+              "wrong": {
+                "confirmed": 0,
+                "partly": 0,
+                "look": 0,
+                "doubtful": 1,
+                "not_found": 0
+              }
+            },
+            "wrong_warned": 1,
+            "wrong_corrected": 0,
+            "wrong_warned_by_quote_check_alone": 1,
+            "right_warned": 0,
+            "highlights": {
+              "answers": 2,
+              "drawn": 2,
+              "shown": 1,
+              "median_iou": 0.269,
+              "median_page_share": 0.00222
+            }
+          }
+        }
+      }
+    }
+  }
+}

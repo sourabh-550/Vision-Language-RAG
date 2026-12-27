@@ -231,6 +231,8 @@ This is a baseline for the report only. The app never searches text. "BM25, scan
 
 `python -m backend.app.eval_retry [--dry-run]` asks the model a second time for every saved answer whose quote is not on its page, with the same note the app would send, and compares both answers. The second answers are kept in `runs/retry_*.jsonl`. About 6,500 Groq tokens per question.
 
+Result: 3 of 42 answers qualified, and each time the model repeated the same answer and quote. The app therefore keeps `ANSWER_RETRY=0`.
+
 ## The app's checks
 
 `python -m backend.app.eval_checks [--no-save]` runs the app's checks on answers that are already saved, so it costs nothing. For each version of the checks it reports:

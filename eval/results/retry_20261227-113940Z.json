@@ -1,0 +1,122 @@
+{
+  "kind": "retry",
+  "created_utc": "2026-12-27T11:39:40+00:00",
+  "git": {
+    "commit": "7499338",
+    "dirty": true,
+    "dirty_paths": [
+      "README.md",
+      "docs/report/DocLens_Report_Draft.docx",
+      "eval/results/checks_20261227-113658Z.json",
+      "eval/results/checks_20261227-113658Z.md",
+      "eval/runs/checks_qwen-qwen3.8-27b.jsonl",
+      "eval/runs/retry_qwen-qwen3.8-27b.jsonl"
+    ]
+  },
+  "check_rule": "checks-v2 quotes-v2",
+  "answers_looked_at": 42,
+  "cases": [
+    {
+      "id": "infy-04",
+      "question": "What was Infosys' Q1FY27 adjusted PAT?",
+      "expected": "INR 7,775 Cr (INR 77,750 Mn)",
+      "note": "Your previous answer quoted text that could not be found: \"Adjusted PAT 11,028\" was not found on page 2. Look at the pages again and answer from what is really there.",
+      "first": {
+        "answer": "11,028",
+        "found": true,
+        "right": "wrong",
+        "checks": "doubtful",
+        "reasons": [
+          "This quote is not on page 2, so the answer may be made up."
+        ],
+        "quotes": [
+          "p2: Adjusted PAT 11,028"
+        ]
+      },
+      "second": {
+        "answer": "11,028",
+        "found": true,
+        "right": "wrong",
+        "checks": "doubtful",
+        "reasons": [
+          "This quote is not on page 2, so the answer may be made up."
+        ],
+        "quotes": [
+          "p2: Adjusted PAT 11,028"
+        ]
+      },
+      "app_keeps": "first",
+      "tokens": 5624,
+      "seconds": 48.7,
+      "wait_seconds": 46.0
+    },
+    {
+      "id": "sample-04",
+      "question": "What was SmartRetail's revenue in FY 2022?",
+      "expected": "1,800 crore",
+      "note": "Your previous answer quoted text that could not be found: \"1600\" was not found on page 2. Look at the pages again and answer from what is really there.",
+      "first": {
+        "answer": "1600",
+        "found": true,
+        "right": "wrong",
+        "checks": "doubtful",
+        "reasons": [
+          "This quote is not on page 2, so the answer may be made up."
+        ],
+        "quotes": [
+          "p2: 1600"
+        ]
+      },
+      "second": {
+        "answer": "1600",
+        "found": true,
+        "right": "wrong",
+        "checks": "doubtful",
+        "reasons": [
+          "This quote is not on page 2, so the answer may be made up."
+        ],
+        "quotes": [
+          "p2: 1600"
+        ]
+      },
+      "app_keeps": "first",
+      "tokens": 5613,
+      "seconds": 61.3,
+      "wait_seconds": 60.0
+    },
+    {
+      "id": "chk-18",
+      "question": "What English-to-French BLEU score is reported for ConvS2S, not the ensemble?",
+      "expected": "40.46",
+      "note": "Your previous answer quoted text that could not be found: \"ConvS2S [9] 25.6\" was not found on page 8. Look at the pages again and answer from what is really there.",
+      "first": {
+        "answer": "25.6",
+        "found": true,
+        "right": "wrong",
+        "checks": "doubtful",
+        "reasons": [
+          "This quote is not on page 8, so the answer may be made up."
+        ],
+        "quotes": [
+          "p8: ConvS2S [9] 25.6"
+        ]
+      },
+      "second": {
+        "answer": "25.6",
+        "found": true,
+        "right": "wrong",
+        "checks": "doubtful",
+        "reasons": [
+          "This quote is not on page 8, so the answer may be made up."
+        ],
+        "quotes": [
+          "p8: ConvS2S [9] 25.6"
+        ]
+      },
+      "app_keeps": "first",
+      "tokens": 5635,
+      "seconds": 61.5,
+      "wait_seconds": 60.0
+    }
+  ]
+}
